@@ -1,0 +1,53 @@
+\subsection{Ejercicio 22}
+
+Sean $X_1, \dots, X_n$ v.a.\ i.i.d.\ con distribución continua $F$ y mediana poblacional $\text{Med}_F(X)$. Para testear $H_0: \text{Med}_F(X) = a_0$ vs.\ $H_1: \text{Med}_F(X) \neq a_0$, se definen $T_i = \II\{X_i \ge a_0\}$.
+
+Bajo $H_0$, como $a_0$ es la mediana de una distribución continua $F$, se cumple $\PP_{H_0}(X_i \ge a_0) = 1/2$, de modo que $T_1, \dots, T_n \stackrel{\text{i.i.d.}}{\sim} \text{Be}(\theta)$ con $\mathbf{\theta = 1/2}$.
+
+\begin{enumerate}[label=\textbf{\alph*)}]
+
+\item \textbf{Nivel asintótico del Test del Signo $\delta$:}
+
+Bajo $H_0$, las variables $T_i \sim \text{Be}(1/2)$ son i.i.d.\ con esperanza $\EE_{H_0}(T_i) = 1/2$ y varianza $\VV_{H_0}(T_i) = \frac{1}{2}\big(1 - \frac{1}{2}\big) = 1/4$. Por el Teorema Central del Límite aplicado al promedio $\overline{T}_n = \frac{1}{n}\sum_{i=1}^n T_i$:
+\[
+Z = \frac{\sqrt{n}\big(\overline{T}_n - 1/2\big)}{\sqrt{1/4}} \xrightarrow[n\to\infty]{D} \mathcal{N}(0, 1).
+\]
+En consecuencia, la probabilidad de rechazo bajo $H_0$ verifica
+\[
+\lim_{n\to\infty} \PP_{H_0}(\delta = 1) = \lim_{n\to\infty} \PP_{H_0}(|Z| \ge z_{\alpha/2}) = 2\big(1 - \Phi(z_{\alpha/2})\big) = \alpha,
+\]
+lo que prueba que $\delta$ tiene nivel de significación asintótico $\alpha$.
+
+\item \textbf{Expresión de las funciones de potencia bajo $X_i \sim \mathcal{N}(\mu, \sigma_0^2)$ con $\sigma_0$ conocida:}
+
+Cuando el verdadero valor de la media (y mediana) es $\mu = \mu_1$:
+\begin{itemize}
+    \item \textbf{Test normal para la media con varianza conocida ($\phi_{\mathcal{N}}$):} rechaza $H_0: \mu = a_0$ cuando $\big|\sqrt{n}(\overline{X} - a_0)/\sigma_0\big| \ge z_{\alpha/2}$. Como bajo $\mu_1$ la variable $\sqrt{n}(\overline{X} - \mu_1)/\sigma_0 \sim \mathcal{N}(0,1)$, su potencia exacta es:
+    \[
+    \pi_{\mathcal{N}}(\mu_1) = 1 - \Phi\!\left(z_{\alpha/2} + \sqrt{n}\frac{a_0 - \mu_1}{\sigma_0}\right) + \Phi\!\left(-z_{\alpha/2} + \sqrt{n}\frac{a_0 - \mu_1}{\sigma_0}\right).
+    \]
+    \item \textbf{Test del signo ($\delta$):} bajo $\mu = \mu_1$, cada $T_i \sim \text{Be}(\theta_1)$ con
+    \[
+    \theta_1 = \PP_{\mu_1}(X_i > a_0) = 1 - \Phi\!\left(\frac{a_0 - \mu_1}{\sigma_0}\right), \qquad \VV_{\mu_1}(T_i) = \theta_1(1 - \theta_1).
+    \]
+    El test $\delta$ rechaza cuando $\overline{T}_n \ge \frac{1}{2} + \frac{z_{\alpha/2}}{2\sqrt{n}}$ ó $\overline{T}_n \le \frac{1}{2} - \frac{z_{\alpha/2}}{2\sqrt{n}}$. Estandarizando $\overline{T}_n$ con $\theta_1$ y $\sqrt{\theta_1(1-\theta_1)/n}$ y aplicando el TCL, su potencia aproximada es:
+    \[
+    \pi_\delta(\mu_1) \approx 1 - \Phi\!\left(\frac{z_{\alpha/2}/2 + \sqrt{n}(1/2 - \theta_1)}{\sqrt{\theta_1(1 - \theta_1)}}\right) + \Phi\!\left(\frac{-z_{\alpha/2}/2 + \sqrt{n}(1/2 - \theta_1)}{\sqrt{\theta_1(1 - \theta_1)}}\right).
+    \]
+\end{itemize}
+
+\item \textbf{Comparación gráfica de potencia ($n = 100$, $a_0 = 20$, $\sigma_0 = 4$, $\alpha = 0,05$):}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\textwidth]{figuras/p5_ej22_c.pdf}
+    \caption{Funciones de potencia del test normal y del test del signo para $n = 100$, $a_0 = 20$, $\sigma_0 = 4$.}
+\end{figure}
+
+En el gráfico se observa que \textbf{el test para la media normal resulta estrictamente más potente que el test del signo} para todo $\mu_1 \neq 20$. Esto es esperable: cuando el supuesto de normalidad se cumple, el test paramétrico aprovecha toda la información sobre la magnitud de las observaciones, mientras que el test del signo sólo utiliza el signo de $X_i - a_0$ (perdiendo eficiencia bajo normalidad a cambio de ser válido para cualquier distribución continua $F$).
+
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Código en R:}
+\lstinputlisting{codigo_R/p5_ej22.R}

@@ -1,0 +1,41 @@
+\subsection{Ejercicio 18}
+
+Se estudia empíricamente la distribución del $p$-valor cuando la hipótesis nula es verdadera, generando muestras de tamaño $n = 25$ de variables $X_i \sim \mathcal{N}(10, 3)$ (media $\mu = 10$ y varianza $\sigma^2 = 3$, es decir desvío $\sigma = \sqrt{3}$) y testeando $H_0: \mu = 10$ vs.\ $H_1: \mu \neq 10$ mediante el test $t$ de una muestra (\texttt{t.test}).
+
+\begin{enumerate}[label=\textbf{\alph*)}]
+
+\item \textbf{Generación de $n = 25$ datos de $\mathcal{N}(10, 3)$:}
+Con la semilla \texttt{518}, generamos una muestra aleatoria $X_1, \dots, X_{25}$ con media $\mu = 10$ y desvío $\sigma = \sqrt{3}$ mediante \texttt{rnorm(25, mean = 10, sd = sqrt(3))}, obteniendo $\overline{x} = 9,5428$.
+
+\item \textbf{Aplicación de \texttt{t.test} para $H_0: \mu = 10$ vs.\ $H_1: \mu \neq 10$:}
+Sobre dichos datos se obtuvo estadístico $t_{\text{obs}} = -1,3496$ ($24$ grados de libertad) y $p\text{-valor} = 0,1897$.
+
+\textbf{¿Qué se espera que pase?} Dado que los datos se generaron efectivamente con $\mu = 10$ ($H_0$ es cierta), esperamos que el promedio muestral quede cerca de $10$, que el estadístico $t$ tome valores moderados y que en la gran mayoría de las muestras no se rechace $H_0$ (a un nivel habitual $\alpha$, solo esperamos rechazar erróneamente una proporción $\alpha$ de las veces).
+
+\item \textbf{Repetición $N_{\text{rep}} = 1000$ veces:}
+Se repitió la simulación $1000$ veces bajo $H_0$, almacenando en un vector los $1000$ $p$-valores devueltos por \texttt{t.test}.
+
+\item \textbf{Histograma e identificación de la distribución:}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\textwidth]{figuras/p5_ej18_d.pdf}
+    \caption{Histograma de densidad de los $1000$ $p$-valores simulados bajo $H_0$ (semilla \texttt{518}).}
+\end{figure}
+
+El histograma presenta barras de altura aproximadamente constante alrededor de $1$ en todo el intervalo $[0, 1]$, lo que corresponde a una distribución \textbf{Uniforme en $(0, 1)$, $\mathcal{U}(0, 1)$}. En efecto, como bajo $H_0$ el estadístico $T = \sqrt{n}(\overline{X}-10)/S \sim t_{24}$ tiene función de distribución continua, para todo $u \in (0, 1)$ la regla $\text{rechazar si } p\text{-valor} \le u$ equivale exactamente al test bilateral de nivel $u$, por lo que $\PP_{H_0}(p\text{-valor} \le u) = u$, que es la función de distribución acumulada de una $\mathcal{U}(0, 1)$.
+
+\item \textbf{Probabilidad estimada de rechazo para $\alpha = 0,05$ y $\alpha = 0,10$:}
+
+Calculando la frecuencia relativa de $p$-valores menores o iguales a cada nivel se obtuvo:
+\begin{itemize}
+    \item Para $\alpha = 0,05$: proporción estimada de rechazos $= \mathbf{0,045}$ ($45$ de $1000$ muestras).
+    \item Para $\alpha = 0,10$: proporción estimada de rechazos $= \mathbf{0,089}$ ($89$ de $1000$ muestras).
+\end{itemize}
+Ambas estimaciones son cercanas a los niveles teóricos $0,05$ y $0,10$. Aunque todas las muestras provienen de un modelo donde $H_0$ es verdadera, las probabilidades de rechazo no son nulas porque al fijar un nivel de significación $\alpha > 0$ aceptamos cometer un \textbf{error de Tipo I} (rechazar $H_0$ siendo verdadera por fluctuaciones azarosas de la muestra) con probabilidad $\alpha$.
+
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Código en R:}
+\lstinputlisting{codigo_R/p5_ej18.R}

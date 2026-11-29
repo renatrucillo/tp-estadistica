@@ -1,0 +1,501 @@
+\clearpage
+\section{Práctica 1. Estadística descriptiva (ejercicios relacionados con P5)}
+
+\tema{Ejercicio 1. Frecuencias de diagnóstico en cáncer de páncreas}
+El archivo \texttt{Debernardi.csv} registra $n=590$ pacientes clasificados según la variable \texttt{diagnosis}: \texttt{1} (control sin enfermedad pancreática), \texttt{2} (afecciones hepatobiliares/pancreáticas benignas) y \texttt{3} (adenocarcinoma ductal pancreático, cáncer de páncreas).
+
+\inciso{a) Tabla de frecuencias.}
+\begin{center}
+\captionof{table}{Valores observados y frecuencias relativas de \texttt{diagnosis}.}
+\begin{tabular}{l r r}
+\toprule
+Diagnóstico & Frecuencia absoluta & Frecuencia relativa\\
+\midrule
+1 (Control) & 183 & $0{,}3102$\\
+2 (Benigno) & 208 & $0{,}3525$\\
+3 (Cáncer)  & 199 & $0{,}3373$\\
+\midrule
+Total & 590 & $1{,}0000$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\inciso{b) Gráfico de barras.}
+\begin{center}
+\includegraphics[width=.64\linewidth]{p1_ej01_barras.pdf}
+\captionof{figure}{Frecuencias relativas de los tres niveles de \texttt{diagnosis}.}
+\end{center}
+Los tres grupos tienen tamaños muestrales balanceados (entre el 31\,\% y el 35\,\% del total).
+\begin{lstlisting}
+datos <- read.csv("Debernardi.csv")
+frec_abs <- table(datos$diagnosis)
+frec_rel <- prop.table(frec_abs)
+barplot(frec_rel, names.arg = c("1: Control", "2: Benigno", "3: Cancer"))
+\end{lstlisting}
+
+\clearpage
+\tema{Ejercicio 9. Distribución del biomarcador LYVE1 según diagnóstico}
+
+\inciso{a) Histogramas por grupo.}
+\begin{center}
+\includegraphics[width=.96\linewidth]{p1_ej09_hist_lyve1.pdf}
+\captionof{figure}{Histogramas de densidad de \texttt{LYVE1} según \texttt{diagnosis}.}
+\end{center}
+Los grupos 1 y 2 exhiben una fuerte asimetría hacia la derecha, con gran acumulación de observaciones próximas a cero y colas derechas hasta alrededor de 8 y 11, respectivamente. El grupo 3 presenta menor concentración cerca de cero y valores desplazados hacia niveles más altos (principalmente entre 0 y 15, con un dato cercano a 24).
+
+\inciso{b) Funciones de distribución empírica.}
+\begin{center}
+\includegraphics[width=.72\linewidth]{p1_ej09_ecdf.pdf}
+\captionof{figure}{Funciones de distribución empírica de \texttt{LYVE1} según \texttt{diagnosis}.}
+\end{center}
+La afirmación es \textbf{verdadera}: la acumulada empírica $\widehat F_3(t)$ del grupo con cáncer de páncreas queda sistemáticamente por debajo (y a la derecha) de $\widehat F_2(t)$ para todo $t>0$, lo que equivale a decir que para cualquier umbral $t$ la proporción de pacientes que superan ese valor ($1-\widehat F(t)$) es mayor entre quienes tienen cáncer de páncreas que entre quienes padecen otras enfermedades benignas asociadas.
+
+\inciso{c) Boxplots paralelos considerando el sexo.}
+\begin{center}
+\includegraphics[width=.78\linewidth]{p1_ej09_boxplot_sexo.pdf}
+\captionof{figure}{Boxplots paralelos de \texttt{LYVE1} según \texttt{diagnosis} y \texttt{sex}.}
+\end{center}
+En términos generales la afirmación es \textbf{aproximadamente verdadera frente al efecto principal del diagnóstico}: en el grupo 3 (cáncer) las distribuciones de mujeres y varones son muy similares, y los cambios grandes ocurren al pasar al grupo con cáncer. Como matiz, dentro de los grupos 1 y 2 los varones muestran medianas y terceros cuartiles levemente superiores a los de las mujeres.
+
+\inciso{d) y e) Densidades estimadas y transformación logarítmica.}
+\begin{center}
+\includegraphics[width=.96\linewidth]{p1_ej09_hist_log.pdf}
+\captionof{figure}{Histogramas de densidad de $\log(\texttt{LYVE1})$ según \texttt{diagnosis}.}
+\end{center}
+\begin{center}
+\includegraphics[width=.92\linewidth]{p1_ej09_densidades.pdf}
+\captionof{figure}{Densidades estimadas superpuestas para \texttt{LYVE1} (izquierda) y $\log(\texttt{LYVE1})$ (derecha).}
+\end{center}
+En escala original, las densidades de los grupos 1 y 2 presentan un pico agudo cerca de cero, frente a una densidad más extendida y desplazada a la derecha en el grupo 3. Al tomar $\log(\texttt{LYVE1})$ se comprime la cola derecha y se expande la región cercana al cero, dejando ver una bimodalidad en los grupos 1 y 2 (un grupo de valores cercanos a $\approx -6$ y otro entre $0$ y $2$), mientras que el grupo 3 queda unimodal y concentrado en torno a $1{,}7$.
+
+\begin{lstlisting}
+datos$log_LYVE1 <- log(datos$LYVE1)
+par(mfrow = c(1, 3))
+for (g in 1:3) hist(datos$LYVE1[datos$diagnosis == g], freq = FALSE)
+for (g in 1:3) hist(datos$log_LYVE1[datos$diagnosis == g], freq = FALSE)
+
+plot(ecdf(datos$LYVE1[datos$diagnosis == 1]), do.points = FALSE, verticals = TRUE)
+plot(ecdf(datos$LYVE1[datos$diagnosis == 2]), do.points = FALSE, verticals = TRUE, add = TRUE)
+plot(ecdf(datos$LYVE1[datos$diagnosis == 3]), do.points = FALSE, verticals = TRUE, add = TRUE)
+
+boxplot(LYVE1 ~ sex + diagnosis, data = datos)
+plot(density(datos$LYVE1[datos$diagnosis == 1]))
+lines(density(datos$LYVE1[datos$diagnosis == 2]))
+lines(density(datos$LYVE1[datos$diagnosis == 3]))
+\end{lstlisting}
+
+\clearpage
+\section{Práctica 5. Tests de hipótesis}
+
+\tema{Ejercicio 9. Tests asintóticos para una proporción}
+Sea $X_1,\ldots,X_n$ una muestra aleatoria de una distribución $\operatorname{Bi}(1,p)$, con $p\in(0,1)$, para testear
+\[
+ H_0: p = p_0 \quad \text{vs.} \quad H_1: p \neq p_0
+\]
+a nivel asintótico $\alpha = 0{,}05$. Se tiene $E_p(X_i)=p$ y $\operatorname{Var}_p(X_i)=p(1-p)$.
+
+\inciso{a) Test basado en $W$.}
+Bajo $H_0: p=p_0$, por el teorema central del límite,
+\[
+ W = \sqrt{n}\frac{\bar X - p_0}{\sqrt{p_0(1-p_0)}} \xrightarrow{D} Z \sim N(0,1).
+\]
+Con $z = \Phi^{-1}(0{,}975) \simeq 1{,}96$, el test bilateral $\phi_W(\mathbf X) = \mathbf 1_{\{|W| \geq z\}}$ tiene nivel asintótico $0{,}05$, ya que $P_{p_0}(|W|\geq z) \to 2(1-\Phi(z)) = 0{,}05$.
+
+\inciso{b) Test basado en $T$.}
+Bajo $H_0$, la ley de los grandes números da $\bar X \xrightarrow{P} p_0$. Por continuidad de $x \mapsto \sqrt{x(1-x)}$ en $(0,1)$, resulta $\sqrt{p_0(1-p_0)/[\bar X(1-\bar X)]} \xrightarrow{P} 1$. Por el lema de Slutsky,
+\[
+ T = \sqrt{n}\frac{\bar X - p_0}{\sqrt{\bar X(1-\bar X)}}
+   = W \cdot \sqrt{\frac{p_0(1-p_0)}{\bar X(1-\bar X)}} \xrightarrow{D} N(0,1).
+\]
+Así, el test de nivel asintótico $0{,}05$ es $\phi_T(\mathbf X) = \mathbf 1_{\{|T| \geq z\}}$. Si en muestra finita resulta $\bar X \in \{0,1\}$, el denominador se anula con $|\bar X - p_0|>0$, dando $|T|=+\infty$ y rechazando $H_0$.
+
+\inciso{c) Test del cociente de máxima verosimilitud (CMV).}
+Sea $S = \sum_{i=1}^n X_i = n\bar X$. Como $L(p)=p^S(1-p)^{n-S}$ alcanza su máximo irrestricto en $\widehat p = \bar X$, el cociente de verosimilitud y el estadístico asociado son
+\[
+ \lambda^*(\mathbf X) = \left(\frac{p_0}{\bar X}\right)^S \left(\frac{1-p_0}{1-\bar X}\right)^{n-S},
+ \qquad
+ U = -2\log\lambda^*(\mathbf X) = 2S\log\!\left(\frac{\bar X}{p_0}\right) + 2(n-S)\log\!\left(\frac{1-\bar X}{1-p_0}\right),
+\]
+con $0\log 0 = 0$. Bajo $H_0$, $U \xrightarrow{D} \chi^2_1$, por lo que el test de nivel asintótico $0{,}05$ es $\phi_{\mathrm{CMV}}(\mathbf X) = \mathbf 1_{\{U \geq \chi^2_{1,0{,}05}\}}$ con $\chi^2_{1,0{,}05}\simeq 3{,}8415$. Para $n$ fijo \textbf{no coincide de manera exacta} con $\phi_W$ ni con $\phi_T$ (definen distintos umbrales sobre $\bar X$, y la región de aceptación de $U$ es asimétrica si $p_0\neq 0{,}5$), aunque los tres son asintóticamente equivalentes bajo $H_0$ ($U = W^2 + o_P(1) = T^2 + o_P(1)$ y $\chi^2_{1,\alpha}=z^2$).
+
+\inciso{d) Inversión de un intervalo de confianza.}
+Tomando el intervalo asintótico estándar de nivel $0{,}95$ (Método 1 de la Práctica 3, Ej.\ 11),
+\[
+ IC_{0{,}95} = \left[\bar X - z\sqrt{\frac{\bar X(1-\bar X)}{n}},\; \bar X + z\sqrt{\frac{\bar X(1-\bar X)}{n}}\right],
+\]
+el test que rechaza cuando $p_0 \notin IC_{0{,}95}$ verifica $P_{p_0}(p_0 \notin IC_{0{,}95}) = 1 - P_{p_0}(p_0 \in IC_{0{,}95}) \to 1 - 0{,}95 = 0{,}05$. Además, $p_0 \notin IC_{0{,}95} \iff |\bar X - p_0| > z\sqrt{\bar X(1-\bar X)/n} \iff |T|>z$, de modo que \textbf{coincide con el test $\phi_T$ del ítem b)} salvo el borde $|T|=z$ de probabilidad límite cero. (Si se invirtiera el intervalo cuadrático del Método 2 de la Práctica 3, Ej.\ 11, coincidiría con $\phi_W$).
+
+\inciso{e) Funciones de potencia aproximada ($n=50$, $p_0=0{,}3$).}
+Expresando las regiones de no rechazo en términos de $\bar X$:
+\begin{itemize}
+ \item Para $\phi_W$: $|W|<z \iff c_{W,\mathrm{inf}} < \bar X < c_{W,\mathrm{sup}}$ con $c_{W,\mathrm{inf/sup}} = p_0 \mp z\sqrt{p_0(1-p_0)/n}$, que para $n=50$ y $p_0=0{,}3$ da $(0{,}1730;\; 0{,}4270)$.
+ \item Para $\phi_T$: $|T|<z \iff (n+z^2)\bar X^2 - (2np_0+z^2)\bar X + np_0^2 < 0$, cuyas raíces dan $(c_{T,\mathrm{inf}},\, c_{T,\mathrm{sup}}) = (0{,}1910;\; 0{,}4375)$, corrido hacia la derecha respecto de $0{,}30$.
+\end{itemize}
+Bajo $p$, aproximando $\bar X \stackrel{a}{\sim} N(p, p(1-p)/n)$ por TCL, para cada par $(c_{\mathrm{inf}}, c_{\mathrm{sup}})$ resulta
+\[
+ \pi(p) \approx \Phi\!\left(\frac{c_{\mathrm{inf}} - p}{\sqrt{p(1-p)/n}}\right) + 1 - \Phi\!\left(\frac{c_{\mathrm{sup}} - p}{\sqrt{p(1-p)/n}}\right).
+\]
+\begin{center}
+\includegraphics[width=.74\linewidth]{p5_ej09_e.pdf}
+\captionof{figure}{Funciones de potencia aproximada por TCL para $n=50$, $p_0=0{,}3$ y $\alpha=0{,}05$.}
+\end{center}
+Lejos de $p_0$ ambas curvas son similares, pero cerca de $0{,}30$ el desplazamiento de la región de aceptación de $T$ provoca que $\pi_T(0{,}30) \simeq 0{,}0633 > 0{,}05$ (supera el nivel nominal y tiene su mínimo a la derecha de $0{,}30$), mientras que $\phi_W$ cumple $\pi_W(0{,}30)=0{,}0500$ y domina para $p\in(0{,}31;\,0{,}65)$. \textbf{Nos quedamos con $\phi_W$}, ya que utiliza la varianza exacta conocida bajo $H_0$.
+
+\inciso{f) Potencia estimada mediante simulación.}
+Con semilla 509 y $N_{\mathrm{rep}}=10\,000$ muestras $\operatorname{Bi}(1,p)$ de tamaño $n=50$:
+\begin{lstlisting}
+set.seed(509)
+n <- 50; p0 <- 0.3; alpha <- 0.05; z <- qnorm(1 - alpha / 2)
+cW_inf <- p0 - z * sqrt(p0 * (1 - p0) / n)
+cW_sup <- p0 + z * sqrt(p0 * (1 - p0) / n)
+denom  <- 1 + z^2 / n
+cT_inf <- (p0 + z^2/(2*n) - z*sqrt(p0*(1-p0)/n + z^2/(4*n^2))) / denom
+cT_sup <- (p0 + z^2/(2*n) + z*sqrt(p0*(1-p0)/n + z^2/(4*n^2))) / denom
+
+potencia_aprox <- function(p, c_inf, c_sup) {
+  s <- sqrt(p * (1 - p) / n)
+  pnorm((c_inf - p) / s) + (1 - pnorm((c_sup - p) / s))
+}
+
+valores_p <- c(0.03, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.97)
+Nrep <- 10000
+pot_W_sim <- numeric(length(valores_p))
+pot_T_sim <- numeric(length(valores_p))
+
+for (j in seq_along(valores_p)) {
+  rech_W <- logical(Nrep); rech_T <- logical(Nrep)
+  for (rep in 1:Nrep) {
+    x_raya <- mean(rbinom(n, size = 1, prob = valores_p[j]))
+    W_obs  <- sqrt(n) * (x_raya - p0) / sqrt(p0 * (1 - p0))
+    T_obs  <- sqrt(n) * (x_raya - p0) / sqrt(x_raya * (1 - x_raya))
+    rech_W[rep] <- abs(W_obs) >= z
+    rech_T[rep] <- abs(T_obs) >= z
+  }
+  pot_W_sim[j] <- mean(rech_W); pot_T_sim[j] <- mean(rech_T)
+}
+\end{lstlisting}
+
+\begin{center}
+\captionof{table}{Potencia aproximada por TCL y potencia simulada ($N_{\mathrm{rep}}=10\,000$, semilla 509).}
+\begin{tabular}{r rr rr}
+\toprule
+ & \multicolumn{2}{c}{Test $W$} & \multicolumn{2}{c}{Test $T$}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+$p$ & Aprox.\ TCL & Simulada & Aprox.\ TCL & Simulada\\
+\midrule
+$0{,}03$ & $1{,}0000$ & $1{,}0000$ & $1{,}0000$ & $1{,}0000$\\
+$0{,}10$ & $0{,}9573$ & $0{,}9451$ & $0{,}9841$ & $0{,}9738$\\
+$0{,}20$ & $0{,}3165$ & $0{,}3063$ & $0{,}4371$ & $0{,}4413$\\
+$0{,}30$ & $0{,}0500$ & $0{,}0419$ & $0{,}0633$ & $0{,}0639$\\
+$0{,}40$ & $0{,}3488$ & $0{,}3392$ & $0{,}2954$ & $0{,}3400$\\
+$0{,}50$ & $0{,}8490$ & $0{,}8328$ & $0{,}8116$ & $0{,}8328$\\
+$0{,}60$ & $0{,}9937$ & $0{,}9938$ & $0{,}9905$ & $0{,}9938$\\
+$0{,}70$ & $1{,}0000$ & $0{,}9999$ & $1{,}0000$ & $0{,}9999$\\
+$0{,}80$ & $1{,}0000$ & $1{,}0000$ & $1{,}0000$ & $1{,}0000$\\
+$0{,}90$ & $1{,}0000$ & $1{,}0000$ & $1{,}0000$ & $1{,}0000$\\
+$0{,}97$ & $1{,}0000$ & $1{,}0000$ & $1{,}0000$ & $1{,}0000$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\includegraphics[width=.74\linewidth]{p5_ej09_f.pdf}
+\captionof{figure}{Funciones de potencia empírica interpoladas en la grilla indicada.}
+\end{center}
+En $p=0{,}30$, $\phi_W$ presenta un nivel empírico de $0{,}0419 \leq 0{,}05$, mientras que $\phi_T$ alcanza $0{,}0639 > 0{,}05$ (ya que rechaza también con 9 éxitos sobre 50 al subestimar la varianza), confirmando la elección de $\phi_W$.
+
+\clearpage
+\tema{Ejercicio 12. Efecto de espiar la muestra sobre el nivel del test}
+Para $X_i \sim N(\mu,1)$ y $H_0:\mu=0$ vs.\ $H_1:\mu>0$, el científico evalúa $T_{20}=\sqrt{20}\,\bar X_{20}$ y rechaza si $T_{20}>z_{0{,}05}\simeq 1{,}6449$; si no supera el corte, completa hasta $n=30$ y rechaza si $T_{30}=\sqrt{30}\,\bar X_{30}>z_{0{,}05}$. El evento de rechazo es $\{T_{20}>z_{0{,}05}\}\cup\{T_{30}>z_{0{,}05}\}$.
+
+\inciso{a) Nivel empírico bajo $H_0$.}
+Con semilla 512 y $N_{\mathrm{rep}}=100\,000$ simulaciones bajo $\mu=0$, la proporción de rechazos fue $\widehat\alpha = 0{,}0746$. \textbf{Lo que afirma el científico es falso}: al darse dos oportunidades de superar $z_{0{,}05}$, el procedimiento no rechaza a nivel $0{,}05$, sino a nivel aproximado $\mathbf{0{,}075}$ (7,46\,\%).
+
+\inciso{b) Función de potencia simulada.}
+Con $10\,000$ repeticiones para cada valor de $\mu$ pedido:
+\begin{center}
+\captionof{table}{Probabilidad estimada de rechazar $H_0$ según el valor verdadero de $\mu$.}
+\begin{tabular}{r r}
+\toprule
+$\mu$ & Frecuencia relativa de rechazo\\
+\midrule
+$0{,}0$ & $0{,}0746$\\
+$0{,}5$ & $0{,}8842$\\
+$1{,}0$ & $0{,}9999$\\
+$2{,}0$ & $1{,}0000$\\
+$5{,}0$ & $1{,}0000$\\
+$10{,}0$ & $1{,}0000$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{lstlisting}
+set.seed(512)
+z_005 <- qnorm(0.95)
+
+simular_procedimiento <- function(mu, Nrep) {
+  rechazos <- logical(Nrep)
+  for (rep in 1:Nrep) {
+    x <- rnorm(30, mean = mu, sd = 1)
+    if (sqrt(20) * mean(x[1:20]) > z_005) {
+      rechazos[rep] <- TRUE
+    } else {
+      rechazos[rep] <- (sqrt(30) * mean(x[1:30]) > z_005)
+    }
+  }
+  mean(rechazos)
+}
+nivel <- simular_procedimiento(0, 100000)
+potencias <- sapply(c(0.5, 1, 2, 5, 10), simular_procedimiento, Nrep = 10000)
+\end{lstlisting}
+
+\clearpage
+\tema{Ejercicio 18. Distribución del $p$-valor bajo $H_0$}
+
+\inciso{a) y b) Muestra de tamaño $n=25$ de $N(10,3)$ y aplicación de \texttt{t.test}.}
+Con semilla 518 se generó una muestra de tamaño 25 con media $\mu=10$ y desvío $\sigma=\sqrt{3}$, obteniéndose $\bar x = 9{,}5428$, $t_{\mathrm{obs}} = -1{,}3496$ y $p\text{-valor} = 0{,}1897$. Como $H_0:\mu=10$ es verdadera, se espera que en la mayoría de las realizaciones el $p$-valor no sea pequeño y no se rechace $H_0$ (salvo con probabilidad $\alpha$ al fijar un nivel $\alpha$).
+
+\inciso{c) y d) Repetición $N_{\mathrm{rep}}=1000$ veces e histograma.}
+\begin{center}
+\includegraphics[width=.74\linewidth]{p5_ej18_d.pdf}
+\captionof{figure}{Histograma de densidad de 1000 $p$-valores simulados bajo $H_0$.}
+\end{center}
+El histograma es aproximadamente constante de altura 1 en $[0,1]$, correspondiente a una distribución \textbf{Uniforme en $(0,1)$}. En efecto, al ser continua la distribución $t_{24}$ del estadístico bajo $H_0$, para todo $u\in(0,1)$ vale $P_{H_0}(p\text{-valor}\leq u)=u$.
+
+\inciso{e) Estimación empírica de la probabilidad de rechazo.}
+A partir de los 1000 $p$-valores simulados se obtuvo una proporción de rechazos de $\mathbf{0{,}045}$ para $\alpha=0{,}05$ y de $\mathbf{0{,}089}$ para $\alpha=0{,}10$, valores próximos a $0{,}05$ y $0{,}10$. Aunque $H_0$ es siempre cierta en la simulación, estas probabilidades no son nulas porque corresponden a la probabilidad $\alpha$ de cometer error de Tipo I.
+\begin{lstlisting}
+set.seed(518)
+p_valores <- numeric(1000)
+for (i in 1:1000) {
+  datos <- rnorm(25, mean = 10, sd = sqrt(3))
+  p_valores[i] <- t.test(datos, mu = 10)$p.value
+}
+hist(p_valores, breaks = seq(0, 1, by = 0.1), freq = FALSE)
+c(nivel_005 = mean(p_valores <= 0.05), nivel_010 = mean(p_valores <= 0.10))
+\end{lstlisting}
+
+\clearpage
+\tema{Ejercicio 19. Comparaciones múltiples en estudios del genoma}
+Se testean $m=7129$ genes a nivel individual $\alpha=0{,}01$.
+
+\inciso{a) Cantidad esperada de rechazos sin diferencias genéticas reales.}
+Si $H_0$ es verdadera para todos los genes y $I_j$ indica si el test del gen $j$ rechaza $H_0$, entonces $E(I_j)=P_{H_0}(I_j=1)=0{,}01$. Por linealidad de la esperanza, el número total de rechazos $R=\sum_{j=1}^{7129}I_j$ cumple
+\[
+ E(R) = \sum_{j=1}^{7129} E(I_j) = 7129 \times 0{,}01 = 71{,}29.
+\]
+Se esperaría encontrar diferencias estadísticamente significativas en aproximadamente $\mathbf{71}$ \textbf{tests}.
+
+\inciso{b) ¿Están todos los genes detectados realmente asociados?}
+\textbf{No.} Incluso entre genes sin asociación verdadera se esperan decenas de falsos positivos (alrededor de 71 si ninguno estuviese asociado) debido al elevado número de tests realizados a nivel $0{,}01$.
+
+\inciso{c) Interpretación del 11\,\% de $p$-valores menores a $0{,}01$.}
+El 11\,\% de 7129 representa aproximadamente $784$ tests significativos, once veces más que el 1\,\% ($\approx 71$ tests) esperado únicamente por error de Tipo I. Esta diferencia excede ampliamente la variabilidad azarosa bajo $H_0$, por lo que \textbf{sí hay fuertes razones para concluir que existe asociación real entre genes y el tipo de leucemia}.
+
+\clearpage
+\tema{Ejercicio 20. Nacimientos por día de la semana}
+
+\inciso{a) y b) Tests asintóticos individuales para cada día.}
+Para cada día $j$, $X_i \sim \operatorname{Be}(\theta_j)$ con $n=5000$. Bajo ausencia de preferencia por día esperamos $\theta_j = \theta_0 = 1/7$. Testeamos $H_0:\theta_j = 1/7$ vs.\ $H_1:\theta_j \neq 1/7$ a nivel asintótico $\alpha=0{,}05$ con
+\[
+ Z = \sqrt{n}\frac{\bar X - 1/7}{\sqrt{(1/7)(6/7)}}, \qquad \text{rechazando } H_0 \text{ si } |Z| \geq 1{,}96.
+\]
+Para el lunes ($\bar x = 747/5000 = 0{,}1494$), $Z_{\mathrm{obs}} = 1{,}3221 < 1{,}96$ y $p\text{-valor} = 0{,}1861$: no se rechaza $H_0$. Los siete días arrojan:
+\begin{center}
+\captionof{table}{Tests individuales de nivel asintótico $0{,}05$ para los siete días ($n=5000$).}
+\begin{tabular}{l r r r r l}
+\toprule
+Día & Conteo & $\bar x_{\mathrm{obs}}$ & $Z_{\mathrm{obs}}$ & $p$-valor & Conclusión ($\alpha=0{,}05$)\\
+\midrule
+Lunes     & 747 & $0{,}1494$ &  $1{,}3221$ & $0{,}18612$ & No rechaza $H_0$\\
+Martes    & 766 & $0{,}1532$ &  $2{,}0900$ & $0{,}03662$ & Rechaza $H_0$\\
+Miércoles & 749 & $0{,}1498$ &  $1{,}4030$ & $0{,}16063$ & No rechaza $H_0$\\
+Jueves    & 741 & $0{,}1482$ &  $1{,}0796$ & $0{,}28030$ & No rechaza $H_0$\\
+Viernes   & 714 & $0{,}1428$ & $-0{,}0115$ & $0{,}99079$ & No rechaza $H_0$\\
+Sábado    & 659 & $0{,}1318$ & $-2{,}2343$ & $0{,}02546$ & Rechaza $H_0$\\
+Domingo   & 624 & $0{,}1248$ & $-3{,}6489$ & $0{,}00026$ & Rechaza $H_0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\inciso{c) Nivel del test combinado $\psi$ y ajuste individual.}
+Si $A_j$ es el rechazo del test $j$, entonces $\{\psi=1\}=\bigcup_{j=1}^7 A_j$. Como los conteos suman 5000, los eventos $A_j$ son dependientes; usando monotonía y la desigualdad de Boole bajo $H_0$:
+\[
+ 0{,}05 \approx P_{H_0}(A_1) \leq P_{H_0}(\psi=1) \leq \sum_{j=1}^7 P_{H_0}(A_j) \approx 7\times 0{,}05 = 0{,}35.
+\]
+Tomando cada test individual a nivel $\alpha_{\mathrm{ind}} = 0{,}05/7 \simeq 0{,}00714$, la cota de la unión asegura que el nivel asintótico de $\psi$ sea $\leq 0{,}05$ (de hecho, el domingo sigue rechazando pues $0{,}00026 < 0{,}00714$).
+
+\inciso{d) Test asintótico de CMV multinomial.}
+Para $\mathbf W = (W_1,\ldots,W_7) \sim \operatorname{Mult}(5000,\boldsymbol\theta)$, el EMV irrestricto es $\widehat\theta_j = W_j/n$ y bajo $H_0$ es $\theta_{j,0}=1/7$. El estadístico del cociente de máxima verosimilitud es
+\[
+ G^2 = -2\log\lambda^*(\mathbf W) = 2\sum_{j=1}^7 W_j \log\!\left(\frac{W_j}{n/7}\right) \xrightarrow{D} \chi^2_6 \quad \text{bajo } H_0
+\]
+(hay $7-1=6$ parámetros libres en $\Theta$ y $0$ bajo $H_0$). En los datos resulta $G^2_{\mathrm{obs}} = 24{,}1001 > \chi^2_{6,0{,}05} = 12{,}5916$, con $p\text{-valor} \simeq 0{,}00050$: \textbf{se rechaza $H_0$} a nivel $0{,}05$.
+
+\inciso{e) Simulación bajo $H_0$ ($N_{\mathrm{rep}}=10\,000$).}
+Con semilla 520 se generaron $10\,000$ realizaciones de $\operatorname{Mult}(5000,(1/7,\ldots,1/7))$ en \texttt{estadsimu}. El cuantil $0{,}95$ simulado fue $\mathbf{12{,}5967}$, prácticamente coincidente con el cuantil teórico $\mathbf{12{,}5916}$ de $\chi^2_6$.
+\begin{center}
+\includegraphics[width=.74\linewidth]{p5_ej20_e.pdf}
+\captionof{figure}{Densidad estimada de \texttt{estadsimu} bajo $H_0$ y densidad teórica $\chi^2_6$.}
+\end{center}
+\begin{lstlisting}
+w_obs <- c(747, 766, 749, 741, 714, 659, 624)
+n <- sum(w_obs); theta0 <- 1/7
+z_obs <- sqrt(n) * (w_obs/n - theta0) / sqrt(theta0 * (1 - theta0))
+p_val <- 2 * (1 - pnorm(abs(z_obs)))
+
+esperados <- rep(n * theta0, 7)
+G2_obs <- 2 * sum(w_obs * log(w_obs / esperados))
+pval_cmv <- 1 - pchisq(G2_obs, df = 6)
+
+set.seed(520)
+muestras_mult <- rmultinom(10000, size = n, prob = rep(1/7, 7))
+estadsimu <- apply(muestras_mult, 2, function(w) {
+  pos <- w > 0
+  2 * sum(w[pos] * log(w[pos] / esperados[pos]))
+})
+quantile(estadsimu, 0.95)
+\end{lstlisting}
+
+\clearpage
+\tema{Ejercicio 21. Test basado en el solapamiento de intervalos de confianza}
+
+\inciso{a) Nivel de confianza de $IC_3 = [b_1(\mathbf Y)-a_2(\mathbf X),\; b_2(\mathbf Y)-a_1(\mathbf X)]$.}
+Si $\mu_1 \in [a_1,a_2]$ y $\mu_2 \in [b_1,b_2]$, entonces $-a_2 \leq -\mu_1 \leq -a_1$ y $b_1 \leq \mu_2 \leq b_2$; sumando miembro a miembro resulta $b_1 - a_2 \leq \mu_2 - \mu_1 \leq b_2 - a_1$, probando $\{\mu_1\in IC_1\}\cap\{\mu_2\in IC_2\} \subseteq \{\mu_2-\mu_1\in IC_3\}$. Por monotonía e independencia de las muestras $\mathbf X$ e $\mathbf Y$:
+\[
+ P(\mu_2 - \mu_1 \in IC_3) \geq P(\mu_1 \in IC_1)\,P(\mu_2 \in IC_2) = (1-\alpha)^2.
+\]
+Se asegura que el nivel de confianza de $IC_3$ es al menos $(1-\alpha)^2$.
+
+\inciso{b) Nivel del test $\phi(\mathbf X,\mathbf Y) = \mathbf 1_{\{0 \notin IC_3\}}$.}
+Con la cota general del ítem a) únicamente se obtiene $P_{H_0}(0\notin IC_3) \leq 1-(1-\alpha)^2 = 2\alpha-\alpha^2$. Sin embargo, para los intervalos simétricos usuales de medias ($\bar X \mp c\,\mathrm{se}_1$ e $\bar Y \mp c\,\mathrm{se}_2$), la semiamplitud de $IC_3$ es $c(\mathrm{se}_1+\mathrm{se}_2) > c\sqrt{\mathrm{se}_1^2+\mathrm{se}_2^2}$, por lo que $IC_3$ cubre el cero bajo $H_0$ con probabilidad mayor que $1-\alpha$. Por dualidad, el test $\phi$ resulta conservador y \textbf{tiene nivel menor a $\alpha$}.
+
+\inciso{c) Equivalencia con la intersección vacía.}
+Como $a_1\leq a_2$ y $b_1\leq b_2$:
+\[
+ 0 \notin [b_1-a_2,\; b_2-a_1] \iff b_1 - a_2 > 0 \;\text{ ó }\; b_2 - a_1 < 0 \iff a_2 < b_1 \;\text{ ó }\; b_2 < a_1 \iff IC_1 \cap IC_2 = \emptyset.
+\]
+
+\inciso{d) Experimento numérico ($n=m=15$, $\mu_1=1$, $\sigma^2=25$, $\alpha=0{,}05$).}
+Con semilla 521 y $N_{\mathrm{rep}}=10\,000$:
+\begin{center}
+\captionof{table}{Frecuencia relativa de rechazo de $\phi$ y del test $t$ de dos muestras $\psi$.}
+\begin{tabular}{r r r}
+\toprule
+$\mu_2$ & $\phi$ & $\psi$\\
+\midrule
+$1{,}0$ & $0{,}0042$ & $0{,}0493$\\
+$1{,}1$ & $0{,}0053$ & $0{,}0534$\\
+$1{,}5$ & $0{,}0075$ & $0{,}0576$\\
+$2{,}0$ & $0{,}0121$ & $0{,}0872$\\
+$3{,}0$ & $0{,}0387$ & $0{,}1796$\\
+$4{,}0$ & $0{,}1056$ & $0{,}3505$\\
+$5{,}0$ & $0{,}2357$ & $0{,}5639$\\
+$6{,}0$ & $0{,}4199$ & $0{,}7577$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\includegraphics[width=.74\linewidth]{p5_ej21_d.pdf}
+\captionof{figure}{Potencia empírica de $\psi$ y $\phi$ ($N_{\mathrm{rep}}=10\,000$).}
+\end{center}
+En $\mu_2=1$, el nivel empírico de $\phi$ es $0{,}0042 \ll 0{,}05$ frente a $0{,}0493$ para $\psi$, y para todo $\mu_2>1$ el test $\psi$ tiene mucha mayor potencia. \textbf{Preferimos $\psi$}.
+
+\inciso{e) Aplicación a la Figura 1 del estudio sobre drogas antiepilépticas.}
+Comparando los intervalos del 95\,\% con y sin ácido fólico: Carbamazepine ($[102,110]$ vs.\ $[98,107]$), Phenytoin ($[107,118]$ vs.\ $[98,108]$) y Valproate ($[94,103]$ vs.\ $[91,102]$) se intersecan, mientras que en \textbf{Lamotrigine} ($[108,115]$ vs.\ $[98,107]$) la intersección es vacía. Por ende, con $\phi$ podemos asegurar diferencia significativa a nivel $\leq 0{,}05$ \textbf{únicamente para Lamotrigine}. Si dispusiéramos de todos los datos crudos, elegiríamos un test directo para dos medias independientes (test $t$, de Welch o asintótico por TCL) por ser mucho más potente que $\phi$.
+\begin{lstlisting}
+set.seed(521)
+n <- 15; m <- 15; mu1 <- 1; sigma <- 5; alpha <- 0.05; Nrep <- 10000
+t_ind <- qt(1 - alpha/2, df = n - 1); t_pool <- qt(1 - alpha/2, df = n + m - 2)
+valores_mu2 <- c(1, 1.1, 1.5, 2, 3, 4, 5, 6)
+pot_phi <- numeric(length(valores_mu2)); pot_psi <- numeric(length(valores_mu2))
+
+for (j in seq_along(valores_mu2)) {
+  r_phi <- logical(Nrep); r_psi <- logical(Nrep)
+  for (rep in 1:Nrep) {
+    x <- rnorm(n, mu1, sigma); y <- rnorm(m, valores_mu2[j], sigma)
+    a1 <- mean(x) - t_ind*sd(x)/sqrt(n); a2 <- mean(x) + t_ind*sd(x)/sqrt(n)
+    b1 <- mean(y) - t_ind*sd(y)/sqrt(m); b2 <- mean(y) + t_ind*sd(y)/sqrt(m)
+    r_phi[rep] <- (b1 - a2 > 0) || (b2 - a1 < 0)
+    sp2 <- ((n-1)*var(x) + (m-1)*var(y)) / (n + m - 2)
+    r_psi[rep] <- abs(mean(x) - mean(y)) / sqrt(sp2*(1/n + 1/m)) > t_pool
+  }
+  pot_phi[j] <- mean(r_phi); pot_psi[j] <- mean(r_psi)
+}
+\end{lstlisting}
+
+\clearpage
+\tema{Ejercicio 22. Test no paramétrico del signo}
+Bajo $H_0:\operatorname{Med}_F(X)=a_0$ con $F$ continua, $T_i = \mathbf 1_{\{X_i\geq a_0\}} \sim \operatorname{Be}(\theta)$ con $\theta = 1/2$.
+
+\inciso{a) Nivel asintótico.}
+Bajo $H_0$, $E(T_i)=1/2$ y $\operatorname{Var}(T_i)=1/4$. Por el TCL, $Z = \sqrt{n}(\bar T_n - 1/2)/\sqrt{1/4} \xrightarrow{D} N(0,1)$, por lo que $P_{H_0}(|Z|\geq z_{\alpha/2}) \to \alpha$.
+
+\inciso{b) y c) Comparación de potencia bajo $X_i \sim N(\mu,\sigma_0^2)$.}
+Si $\mu=\mu_1$, el test normal para la media tiene potencia exacta
+\[
+ \pi_N(\mu_1) = 1 - \Phi\!\left(z_{\alpha/2} + \sqrt{n}\frac{a_0-\mu_1}{\sigma_0}\right) + \Phi\!\left(-z_{\alpha/2} + \sqrt{n}\frac{a_0-\mu_1}{\sigma_0}\right),
+\]
+mientras que en el test del signo $T_i \sim \operatorname{Be}(\theta_1)$ con $\theta_1 = 1 - \Phi((a_0-\mu_1)/\sigma_0)$, resultando por TCL:
+\[
+ \pi_\delta(\mu_1) \approx 1 - \Phi\!\left(\frac{z_{\alpha/2}/2 + \sqrt{n}(1/2-\theta_1)}{\sqrt{\theta_1(1-\theta_1)}}\right) + \Phi\!\left(\frac{-z_{\alpha/2}/2 + \sqrt{n}(1/2-\theta_1)}{\sqrt{\theta_1(1-\theta_1)}}\right).
+\]
+\begin{center}
+\includegraphics[width=.74\linewidth]{p5_ej22_c.pdf}
+\captionof{figure}{Funciones de potencia para $n=100$, $a_0=20$, $\sigma_0=4$ y $\alpha=0{,}05$.}
+\end{center}
+\textbf{El test normal es más potente} para todo $\mu_1\neq 20$, ya que utiliza la magnitud completa de las observaciones normales y no sólo el signo respecto de $a_0$.
+\begin{lstlisting}
+n <- 100; a0 <- 20; sigma0 <- 4; z <- qnorm(0.975)
+pot_norm <- function(mu1) 1 - pnorm(z + sqrt(n)*(a0-mu1)/sigma0) + pnorm(-z + sqrt(n)*(a0-mu1)/sigma0)
+pot_signo <- function(mu1) {
+  th <- 1 - pnorm((a0 - mu1) / sigma0); s <- sqrt(th * (1 - th))
+  1 - pnorm((z/2 + sqrt(n)*(0.5 - th))/s) + pnorm((-z/2 + sqrt(n)*(0.5 - th))/s)
+}
+\end{lstlisting}
+
+\clearpage
+\tema{Ejercicio 23. Inferencia sobre el biomarcador LYVE1 en cáncer de páncreas}
+
+\inciso{a) QQ-plots y boxplots de \texttt{LYVE1} y $\log(\texttt{LYVE1})$.}
+\begin{center}
+\includegraphics[width=.94\linewidth]{p5_ej23_qqplots.pdf}
+\captionof{figure}{QQ-plots normales de \texttt{LYVE1} (arriba) y $\log(\texttt{LYVE1})$ (abajo) por nivel de \texttt{diagnosis}.}
+\end{center}
+\begin{center}
+\includegraphics[width=.84\linewidth]{p5_ej23_boxplots.pdf}
+\captionof{figure}{Boxplots paralelos de \texttt{LYVE1} y $\log(\texttt{LYVE1})$ según \texttt{diagnosis}.}
+\end{center}
+La variable \texttt{LYVE1} es fuertemente asimétrica a derecha y se aparta marcadamente de la normalidad en los tres grupos. Al transformar con $\log(\texttt{LYVE1})$ se eliminan los valores extremos superiores, pero en los grupos 1 y 2 persiste la bimodalidad y una cola izquierda (curvatura en los QQ-plots), además de varianzas muestrales distintas ($s_1=3{,}39$, $s_2=2{,}97$, $s_3=1{,}05$). Gracias a los tamaños muestrales grandes ($n_1=183$, $n_2=208$, $n_3=199$), utilizamos el test asintótico de dos muestras sin asumir normalidad ni igualdad de varianzas ($Z = (\bar X_i - \bar X_j)/\sqrt{S_i^2/n_i + S_j^2/n_j}$).
+
+\inciso{b) Comparación entre \texttt{diagnosis = 1} y \texttt{diagnosis = 2} a nivel aproximado $0{,}01$.}
+Para $H_0:\mu_1=\mu_2$ vs.\ $H_1:\mu_1\neq\mu_2$ sobre $\log(\texttt{LYVE1})$, se obtiene $\bar x_1 = -2{,}6336$, $\bar x_2 = -0{,}9665$, estadístico $Z_{\mathrm{obs}} = -5{,}1347$ y $p\text{-valor} \simeq 2{,}83\times 10^{-7} \ll 0{,}01$ (con \texttt{t.test} de Welch: $4{,}61\times 10^{-7}$). \textbf{Se rechaza $H_0$} a nivel aproximado $0{,}01$.
+
+\inciso{c) Comparación de los tres grupos con nivel global aproximado $0{,}01$.}
+Por la desigualdad de Boole, al efectuar las 3 comparaciones de a pares debemos tomar cada decisión individual a nivel $\alpha_{\mathrm{ind}} = 0{,}01 / 3 \simeq 0{,}00333$ ($|Z|\geq 2{,}935$).
+\begin{center}
+\captionof{table}{Contrastes de a pares para la media de $\log(\texttt{LYVE1})$.}
+\begin{tabular}{l r r r l}
+\toprule
+Comparación & $\bar x_i - \bar x_j$ & $Z_{\mathrm{obs}}$ & $p$-valor ($Z$ / Welch) & Decisión ($\alpha_{\mathrm{ind}}=0{,}01/3$)\\
+\midrule
+Diag.\ 1 vs.\ Diag.\ 2 & $-1{,}6670$ &  $-5{,}1347$ & $2{,}83\times 10^{-7}$ / $4{,}61\times 10^{-7}$ & Rechaza $H_0$\\
+Diag.\ 1 vs.\ Diag.\ 3 & $-4{,}0659$ & $-15{,}5372$ & $<10^{-16}$ / $6{,}17\times 10^{-37}$ & Rechaza $H_0$\\
+Diag.\ 2 vs.\ Diag.\ 3 & $-2{,}3989$ & $-10{,}9557$ & $<10^{-16}$ / $3{,}28\times 10^{-23}$ & Rechaza $H_0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Las tres comparaciones rechazan ampliamente sus respectivas hipótesis nulas, concluyendo $\mu_1 < \mu_2 < \mu_3$ a nivel global aproximado $0{,}01$.
+
+\inciso{d) Relación con la Práctica 1.}
+Los resultados confirman formalmente lo observado en forma descriptiva en el Ejercicio 9 de la Práctica 1: el desplazamiento creciente de las distribuciones empíricas, histogramas y densidades de \texttt{LYVE1} desde controles hacia afecciones benignas y especialmente hacia cáncer de páncreas refleja diferencias poblacionales estadísticamente significativas entre los tres diagnósticos.
+\begin{lstlisting}
+for (g in 1:3) {
+  qqnorm(datos$LYVE1[datos$diagnosis == g]); qqline(datos$LYVE1[datos$diagnosis == g])
+  qqnorm(datos$log_LYVE1[datos$diagnosis == g]); qqline(datos$log_LYVE1[datos$diagnosis == g])
+}
+boxplot(LYVE1 ~ diagnosis, data = datos)
+boxplot(log_LYVE1 ~ diagnosis, data = datos)
+
+t.test(log_LYVE1 ~ diagnosis, data = subset(datos, diagnosis %in% c(1, 2)), conf.level = 0.99)
+t.test(log_LYVE1 ~ diagnosis, data = subset(datos, diagnosis %in% c(1, 3)))
+t.test(log_LYVE1 ~ diagnosis, data = subset(datos, diagnosis %in% c(2, 3)))
+\end{lstlisting}

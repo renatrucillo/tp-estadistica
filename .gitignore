@@ -1,0 +1,17 @@
+# Archivos temporales de R
+.Rhistory
+.RData
+.Rproj.user/
+
+# Archivos auxiliares de LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.xdv
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+
+# Paquete zip local duplicado
+Entrega_P1_y_P5_Grupo.zip

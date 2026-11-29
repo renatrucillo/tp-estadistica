@@ -1,0 +1,34 @@
+\subsection{Ejercicio 19}
+
+En el estudio se realizan $m = 7129$ tests de hipótesis (uno por cada gen), todos con nivel de significación $\alpha = 0,01$, comparando pacientes con los dos tipos de leucemia.
+
+\begin{enumerate}[label=\textbf{\alph*)}]
+
+\item \textbf{Cantidad esperada de diferencias significativas si no hubiera asociación real:}
+
+Supongamos que no existen diferencias genéticas reales entre ambos grupos, es decir, que la hipótesis nula $H_0$ es verdadera para los $7129$ genes. Para cada gen $j \in \{1, \dots, 7129\}$, definimos la variable indicadora
+\[
+I_j = \begin{cases}
+1 & \text{si el test del gen } j \text{ rechaza } H_0, \\
+0 & \text{si no rechaza } H_0.
+\end{cases}
+\]
+Como cada test tiene nivel $\alpha = 0,01$, bajo $H_0$ se cumple $\PP(I_j = 1) = 0,01$, de modo que $\EE(I_j) = 0,01$. La cantidad total de tests que resultan estadísticamente significativos es $R = \sum_{j=1}^{7129} I_j$. Por linealidad de la esperanza (válida incluso si las mediciones entre genes no son independientes):
+\[
+\EE(R) = \sum_{j=1}^{7129} \EE(I_j) = 7129 \times 0,01 = 71,29.
+\]
+Por lo tanto, aun sin ninguna diferencia genética real entre los dos tipos de leucemia, esperaríamos encontrar diferencias estadísticamente significativas en aproximadamente $\mathbf{71}$ \textbf{tests} por puro azar.
+
+\item \textbf{¿Todos los genes significativos están realmente asociados?}
+
+\textbf{No.} Por lo calculado en el ítem anterior, al realizar $7129$ tests a nivel $0,01$ esperamos del orden de $71$ falsos positivos (errores de Tipo I) simplemente por variabilidad muestral entre los genes que no tienen asociación verdadera. En consecuencia, no podemos afirmar que la totalidad de los genes detectados estén realmente asociados con el tipo de leucemia.
+
+\item \textbf{Interpretación del $11\%$ de $p$-valores inferiores a $0,01$ en el estudio real:}
+
+En el estudio real se obtuvo $p\text{-valor} < 0,01$ en el $11\%$ de los tests, lo que equivale a aproximadamente
+\[
+0,11 \times 7129 \approx 784 \text{ genes},
+\]
+es decir, \textbf{once veces más} que los $\approx 71$ rechazos ($1\%$) que se esperarían bajo ausencia total de asociación. Una discrepancia de esta magnitud no es explicable únicamente por errores de Tipo I (a modo de referencia, si los tests fueran independientes bajo $H_0$, el desvío estándar de $R$ sería $\sqrt{7129 \times 0,01 \times 0,99} \approx 8,4$ genes). Por lo tanto, \textbf{sí tenemos razones muy sólidas para creer que existe asociación real entre numerosos genes y el tipo de leucemia}, aunque una fracción menor de esos $\approx 784$ hallazgos corresponda a falsos positivos.
+
+\end{enumerate}

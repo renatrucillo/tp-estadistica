@@ -1,0 +1,92 @@
+\subsection{Ejercicio 23}
+
+Retomamos los datos de \texttt{Debernardi.csv} analizados en los Ejercicios 1 y 9 de la Práctica 1 para contrastar formalmente las diferencias en el biomarcador \texttt{LYVE1} entre los tres niveles de \texttt{diagnosis}.
+
+\begin{enumerate}[label=\textbf{\alph*)}]
+
+\item \textbf{Exploración de simetría y normalidad (\texttt{qqnorm} y \texttt{boxplot} de \texttt{LYVE1} vs.\ $\log(\texttt{LYVE1})$):}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figuras/p5_ej23_qqplots.pdf}
+    \caption{QQ-plots normales de \texttt{LYVE1} (fila superior) y de $\log(\texttt{LYVE1})$ (fila inferior) por grupo.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.86\textwidth]{figuras/p5_ej23_boxplots.pdf}
+    \caption{Boxplots paralelos de \texttt{LYVE1} y de $\log(\texttt{LYVE1})$ según \texttt{diagnosis}.}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Variable original \texttt{LYVE1}:} los QQ-plots se curvan fuertemente alejándose de la recta (con un piso horizontal en $0$ para cuantiles bajos en los grupos 1 y 2) y los boxplots muestran medianas pegadas al primer cuartil y numerosos datos atípicos superiores. La distribución \textbf{no es simétrica ni normal} en ninguno de los grupos (presenta marcada asimetría a derecha).
+    \item \textbf{Variable transformada $\log(\texttt{LYVE1})$:} el logaritmo corrige la fuerte asimetría derecha y elimina los valores atípicos altos; sin embargo, tampoco resulta estrictamente normal: en los grupos 1 y 2 persiste la bimodalidad vista en la Práctica 1 (generando curvatura en ``S'' en el QQ-plot y asimetría a izquierda con outliers bajos en el grupo 2), y además las dispersiones difieren claramente entre grupos ($s_1 = 3,39$, $s_2 = 2,97$ y $s_3 = 1,05$).
+    \item \textbf{Consecuencia para la inferencia:} dado que no es razonable asumir normalidad exacta ni igualdad de varianzas, pero los tamaños muestrales de los tres grupos son grandes ($n_1 = 183$, $n_2 = 208$, $n_3 = 199$), podemos comparar las medias de $\log(\texttt{LYVE1})$ utilizando tests de \textbf{nivel aproximado (asintótico)} basados en el TCL y el Lema de Slutsky (o el test $t$ de Welch en R, que utiliza el mismo estadístico).
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lcccccc}
+\toprule
+Grupo & $n_g$ & Media \texttt{LYVE1} & Mediana \texttt{LYVE1} & Media $\log$ & Mediana $\log$ & Desvío $\log$ ($s_g$) \\
+\midrule
+1: Control & 183 & 1,213 & 0,146 & $-2,6336$ & $-1,9270$ & 3,3946 \\
+2: Benigno & 208 & 2,085 & 1,212 & $-0,9665$ &  0,1924 & 2,9709 \\
+3: Cáncer  & 199 & 5,789 & 5,621 &  1,4324 &  1,7266 & 1,0475 \\
+\bottomrule
+\end{tabular}
+\caption{Medidas resumen de \texttt{LYVE1} y $\log(\texttt{LYVE1})$ en cada grupo diagnóstico.}
+\end{table}
+
+\item \textbf{Comparación de las medias de $\log(\texttt{LYVE1})$ entre \texttt{diagnosis = 1} y \texttt{diagnosis = 2} a nivel aproximado $0,01$:}
+
+Sean $\mu_1$ y $\mu_2$ las medias poblacionales de $\log(\texttt{LYVE1})$ en los grupos 1 y 2. Planteamos
+\[
+H_0: \mu_1 = \mu_2 \quad \text{vs.} \quad H_1: \mu_1 \neq \mu_2
+\]
+con el estadístico asintótico para dos muestras independientes sin asumir igualdad de varianzas:
+\[
+Z = \frac{\overline{X}_1 - \overline{X}_2}{\sqrt{\dfrac{S_1^2}{n_1} + \dfrac{S_2^2}{n_2}}} \xrightarrow{D} \mathcal{N}(0, 1) \quad \text{bajo } H_0,
+\]
+que rechaza $H_0$ a nivel aproximado $\alpha = 0,01$ si $|Z| \ge z_{0,005} \approx 2,5758$. Con los datos observados:
+\[
+Z_{\text{obs}} = \frac{-2,6336 - (-0,9665)}{\sqrt{3,3946^2 / 183 + 2,9709^2 / 208}} = -5,1347, \qquad p\text{-valor} \approx 2,83 \times 10^{-7}
+\]
+(con \texttt{t.test} de Welch se obtiene $p\text{-valor} = 4,61 \times 10^{-7}$).
+Como $|Z_{\text{obs}}| = 5,1347 > 2,5758$ (y $p\text{-valor} \ll 0,01$), \textbf{rechazamos $H_0$}: hay evidencia estadísticamente significativa a nivel aproximado $0,01$ de que las medias de $\log(\texttt{LYVE1})$ difieren entre controles y pacientes con afecciones benignas (siendo mayor la media en el grupo 2).
+
+\item \textbf{Comparación simultánea de los tres grupos con nivel global aproximado $0,01$:}
+
+Al realizar las $k = 3$ comparaciones de a pares (\texttt{1 vs.\ 2}, \texttt{1 vs.\ 3} y \texttt{2 vs.\ 3}), si llamamos $R_j$ al evento de rechazar falsamente en la comparación $j$-ésima, la desigualdad de Boole acota la probabilidad de cometer al menos un error de Tipo I por $\sum_{j=1}^3 \PP(R_j) = 3\alpha_{\text{ind}}$. Por lo tanto, para garantizar un nivel global aproximado menor o igual a $\alpha = 0,01$, cada decisión individual debe tomarse a nivel
+\[
+\alpha_{\text{ind}} = \frac{0,01}{3} \approx 0,00333 \qquad \big(\text{valor crítico } z_{0,01/6} \approx 2,9352\big).
+\]
+Evaluando las tres comparaciones con este umbral:
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+Comparación & $\overline{x}_i - \overline{x}_j$ & $Z_{\text{obs}}$ & $p$-valor ($Z$ / Welch) & Decisión ($\alpha_{\text{ind}} = 0,01/3$) \\
+\midrule
+Diag.\ 1 vs.\ Diag.\ 2 & $-1,6670$ &  $-5,1347$ & $2,83 \times 10^{-7}$ / $4,61 \times 10^{-7}$ & \textbf{Rechaza $H_0$} \\
+Diag.\ 1 vs.\ Diag.\ 3 & $-4,0659$ & $-15,5372$ & $< 10^{-16}$ / $6,17 \times 10^{-37}$ & \textbf{Rechaza $H_0$} \\
+Diag.\ 2 vs.\ Diag.\ 3 & $-2,3989$ & $-10,9557$ & $< 10^{-16}$ / $3,28 \times 10^{-23}$ & \textbf{Rechaza $H_0$} \\
+\bottomrule
+\end{tabular}
+\caption{Resultados de los tres contrastes de a pares sobre la media de $\log(\texttt{LYVE1})$.}
+\end{table}
+
+Los tres $p$-valores son órdenes de magnitud menores que $0,00333$, por lo que \textbf{se rechazan las tres hipótesis nulas individuales}: a nivel global aproximado $0,01$, las medias de $\log(\texttt{LYVE1})$ difieren significativamente entre los tres grupos ($\mu_1 < \mu_2 < \mu_3$).
+
+\item \textbf{Relación con las conclusiones exploratorias de la Práctica 1:}
+
+Las conclusiones inferenciales confirman rigurosamente todo lo observado en forma descriptiva en el Ejercicio 9 de la Práctica 1: allí vimos en los histogramas, funciones de distribución empírica y densidades estimadas un ordenamiento creciente claro del biomarcador entre controles (\texttt{1}), patologías benignas (\texttt{2}) y cáncer de páncreas (\texttt{3}), destacándose especialmente el desplazamiento hacia valores altos en los pacientes con cáncer. Los tests del ítem c) muestran que estas diferencias observadas en la muestra no se deben al azar muestral, validando en particular que \texttt{LYVE1} toma valores significativamente más elevados en presencia de cáncer de páncreas que tanto en controles como en enfermedades pancreáticas benignas.
+
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Código en R (Práctica 1, Ej.\ 1 y 9 + Práctica 5, Ej.\ 23):}
+\lstinputlisting{codigo_R/p1_ej01_09_p5_ej23.R}

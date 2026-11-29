@@ -1,0 +1,97 @@
+\subsection{Ejercicio 21}
+
+Se tienen dos muestras independientes $\mathbf{X} = (X_1, \dots, X_n)$ i.i.d.\ con $\EE(X_1) = \mu_1$ e $\mathbf{Y} = (Y_1, \dots, Y_m)$ i.i.d.\ con $\EE(Y_1) = \mu_2$, junto con intervalos de confianza de nivel $1 - \alpha$:
+\[
+IC_1 = [a_1(\mathbf{X}),\; a_2(\mathbf{X})] \quad \text{para } \mu_1, \qquad IC_2 = [b_1(\mathbf{Y}),\; b_2(\mathbf{Y})] \quad \text{para } \mu_2.
+\]
+
+\begin{enumerate}[label=\textbf{\alph*)}]
+
+\item \textbf{Cota para el nivel de confianza de $IC_3 = [b_1(\mathbf{Y}) - a_2(\mathbf{X}),\; b_2(\mathbf{Y}) - a_1(\mathbf{X})]$:}
+
+Probamos primero la inclusión sugerida $\{\mu_1 \in IC_1\} \cap \{\mu_2 \in IC_2\} \subseteq \{\mu_2 - \mu_1 \in IC_3\}$. Si ocurre $\{\mu_1 \in IC_1\} \cap \{\mu_2 \in IC_2\}$, entonces se cumplen simultáneamente:
+\[
+a_1(\mathbf{X}) \le \mu_1 \le a_2(\mathbf{X}) \implies -a_2(\mathbf{X}) \le -\mu_1 \le -a_1(\mathbf{X}),
+\]
+y
+\[
+b_1(\mathbf{Y}) \le \mu_2 \le b_2(\mathbf{Y}).
+\]
+Sumando miembro a miembro ambas cadenas de desigualdades resulta
+\[
+b_1(\mathbf{Y}) - a_2(\mathbf{X}) \le \mu_2 - \mu_1 \le b_2(\mathbf{Y}) - a_1(\mathbf{X}),
+\]
+es decir, $\mu_2 - \mu_1 \in IC_3$. Usando la monotonía de la probabilidad y el hecho de que los eventos $\{\mu_1 \in IC_1\}$ y $\{\mu_2 \in IC_2\}$ son independientes (por depender de muestras independientes $\mathbf{X}$ e $\mathbf{Y}$):
+\[
+\PP(\mu_2 - \mu_1 \in IC_3) \ge \PP\big(\{\mu_1 \in IC_1\} \cap \{\mu_2 \in IC_2\}\big) = \PP(\mu_1 \in IC_1)\,\PP(\mu_2 \in IC_2) = (1 - \alpha)^2.
+\]
+Podemos asegurar que, para cualquier par de intervalos independientes de nivel $1 - \alpha$, el nivel de cubrimiento de $IC_3$ es \textbf{al menos $(1 - \alpha)^2$} (por ejemplo, para $1 - \alpha = 0,95$, al menos $0,95^2 = 0,9025$).
+
+\item \textbf{Nivel del test $\phi$ que rechaza $H_0: \mu_1 = \mu_2$ cuando $0 \notin IC_3$:}
+
+Bajo $H_0: \mu_1 = \mu_2$, se tiene $\mu_2 - \mu_1 = 0$, por lo que la probabilidad de rechazar $H_0$ es $\PP_{H_0}(\phi = 1) = \PP_{H_0}(0 \notin IC_3) = 1 - \PP_{H_0}(0 \in IC_3)$.
+\begin{itemize}
+    \item Si únicamente usamos la cota general del ítem a) sin especificar cómo están construidos $IC_1$ e $IC_2$, sólo se obtiene la cota superior $\PP_{H_0}(0 \notin IC_3) \le 1 - (1 - \alpha)^2 = 2\alpha - \alpha^2$ (mayor que $\alpha$).
+    \item Sin embargo, para los \textbf{intervalos simétricos habituales para la media} de la forma $IC_1 = [\overline{X} \mp c\,\text{se}_1]$ e $IC_2 = [\overline{Y} \mp c\,\text{se}_2]$, resulta $IC_3 = [(\overline{Y} - \overline{X}) \mp c(\text{se}_1 + \text{se}_2)]$. Como para $\text{se}_1, \text{se}_2 > 0$ se cumple estrictamente $\text{se}_1 + \text{se}_2 > \sqrt{\text{se}_1^2 + \text{se}_2^2} = \text{se}(\overline{Y} - \overline{X})$, el intervalo $IC_3$ es más ancho que el intervalo de confianza estándar de nivel $1 - \alpha$ para $\mu_2 - \mu_1$, por lo que su cubrimiento bajo $H_0$ es \textbf{mayor que $1 - \alpha$}. Por dualidad entre intervalos y tests, esto implica que el test $\phi$ es conservador y \textbf{tiene nivel menor que $\alpha$} (como se corrobora numéricamente en el ítem d y se utiliza en el ítem e).
+\end{itemize}
+
+\item \textbf{Demostración de la equivalencia $0 \notin IC_3 \iff IC_1 \cap IC_2 = \emptyset$:}
+
+Recordemos que dos intervalos cerrados $[a_1, a_2]$ y $[b_1, b_2]$ (con $a_1 \le a_2$ y $b_1 \le b_2$) tienen intersección vacía si y sólo si uno queda completamente a la izquierda del otro:
+\begin{align*}
+0 \notin IC_3 = [b_1 - a_2,\; b_2 - a_1] &\iff b_1 - a_2 > 0 \quad \text{ó} \quad b_2 - a_1 < 0 \\
+&\iff a_2 < b_1 \quad \text{ó} \quad b_2 < a_1 \\
+&\iff [a_1, a_2] \cap [b_1, b_2] = \emptyset \iff IC_1 \cap IC_2 = \emptyset.
+\end{align*}
+
+\item \textbf{Experimento numérico de potencia ($\mu_1 = 1$, $\sigma^2 = 25$, $n = m = 15$, $\alpha = 0,05$):}
+
+Con semilla \texttt{521} y $N_{\text{rep}} = 10\,000$, comparamos el test $\phi$ (basado en el no solapamiento de los intervalos $t$ individuales de nivel $0,95$) contra el test $\psi$ de comparación de medias normales con igualdad de varianzas (que rechaza cuando $|\overline{X} - \overline{Y}| / (S_p\sqrt{1/n + 1/m}) > t_{28,\,0,025}$):
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ccc}
+\toprule
+$\mu_2$ & $\phi$ (no solapamiento de IC) & $\psi$ (test $t$ de dos muestras) \\
+\midrule
+\textbf{1,0 ($H_0$)} & \textbf{0,0042} & \textbf{0,0493} \\
+1,1 & 0,0053 & 0,0534 \\
+1,5 & 0,0075 & 0,0576 \\
+2,0 & 0,0121 & 0,0872 \\
+3,0 & 0,0387 & 0,1796 \\
+4,0 & 0,1056 & 0,3505 \\
+5,0 & 0,2357 & 0,5639 \\
+6,0 & 0,4199 & 0,7577 \\
+\bottomrule
+\end{tabular}
+\caption{Potencia empírica de $\phi$ y $\psi$ para $n = m = 15$, $\mu_1 = 1$ y $\sigma^2 = 25$ ($N_{\text{rep}} = 10\,000$).}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\textwidth]{figuras/p5_ej21_d.pdf}
+    \caption{Comparación de las funciones de potencia empírica de los tests $\phi$ y $\psi$.}
+\end{figure}
+
+\textbf{Observaciones y elección:}
+En $\mu_2 = 1$ ($H_0$ cierta), el nivel empírico de $\psi$ es $0,0493 \approx 0,05$, mientras que el nivel empírico de $\phi$ es apenas $\mathbf{0,0042 \ll 0,05}$ (un test sumamente conservador). Como consecuencia directa, la curva de potencia de $\phi$ queda muy por debajo de la de $\psi$ en todos los valores de $\mu_2 > 1$ (por ejemplo, en $\mu_2 = 5$, $\psi$ detecta la diferencia el $56,4\%$ de las veces frente a solo el $23,6\%$ de $\phi$). Por lo tanto, \textbf{preferimos claramente el test $\psi$}.
+
+\item \textbf{Análisis de la Figura 1 del artículo de \textit{Lancet}:}
+
+Aplicamos el test $\phi$ verificando para cuáles de las cuatro drogas los intervalos del $95\%$ con ácido fólico (línea sólida) y sin ácido fólico (línea punteada) no se intersecan ($IC_1 \cap IC_2 = \emptyset$):
+\begin{itemize}
+    \item \textbf{Carbamazepine:} $[102, 110] \cap [98, 107] = [102, 107] \neq \emptyset$ (se solapan).
+    \item \textbf{Lamotrigine:} $[108, 115] \cap [98, 107] = \emptyset$ (\textbf{no se solapan}).
+    \item \textbf{Phenytoin:} $[107, 118] \cap [98, 108] = [107, 108] \neq \emptyset$ (apenas se solapan).
+    \item \textbf{Valproate:} $[94, 103] \cap [91, 102] = [94, 102] \neq \emptyset$ (se solapan).
+\end{itemize}
+Por lo tanto, a partir únicamente del gráfico podemos asegurar diferencias estadísticamente significativas a nivel menor o igual a $0,05$ \textbf{sólo para Lamotrigine}.
+
+\textbf{¿Qué haríamos si contáramos con todos los datos del estudio?} \\
+No usaríamos $\phi$, sino alguno de los tests específicos para comparar dos medias independientes vistos en el curso (el test $t$ de dos muestras si es razonable asumir normalidad e igualdad de varianzas, el test de Welch si las varianzas difieren, o el test asintótico por TCL aprovechando los tamaños muestrales). Como vimos en d), $\phi$ tiene nivel efectivo mucho menor que $0,05$ y pierde gran potencia: por ejemplo, en \textit{Phenytoin} los intervalos $[107, 118]$ y $[98, 108]$ apenas se tocan en los extremos y un test de dos muestras directo tendría mucha mayor capacidad para detectar una diferencia significativa.
+
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Código en R:}
+\lstinputlisting{codigo_R/p5_ej21.R}

@@ -1,0 +1,110 @@
+\subsection{Ejercicio 20}
+
+Se cuenta con una muestra aleatoria de $n = 5000$ nacimientos registrados en EE.UU.\ en 1977, clasificados según el día de la semana:
+
+\begin{center}
+\begin{tabular}{ccccccc}
+\toprule
+Lunes & Martes & Miércoles & Jueves & Viernes & Sábado & Domingo \\
+\midrule
+747 & 766 & 749 & 741 & 714 & 659 & 624 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{enumerate}[label=\textbf{\alph*)}]
+
+\item \textbf{Test asintótico para el día lunes:}
+
+Sea $X_i \sim \text{Be}(\theta)$ la indicadora de que el $i$-ésimo nacimiento ocurra un lunes ($i = 1, \dots, 5000$). Si los nacimientos ocurrieran con igual probabilidad en cualquiera de los siete días de la semana, esperaríamos que $\theta = 1/7 \approx 0,1429$.
+
+Para testear $H_0: \theta = 1/7$ vs.\ $H_1: \theta \neq 1/7$ a nivel asintótico $\alpha = 0,05$, empleamos el estadístico estandarizado con la varianza bajo $H_0$ ($\theta_0 = 1/7$):
+\[
+Z = \sqrt{n}\frac{\overline{X} - \theta_0}{\sqrt{\theta_0(1 - \theta_0)}} \xrightarrow[n\to\infty]{D} \mathcal{N}(0, 1) \quad \text{bajo } H_0,
+\]
+rechazando $H_0$ cuando $|Z| \ge z_{0,025} \approx 1,96$. Con $\overline{x}_{\text{obs}} = 747 / 5000 = 0,1494$:
+\[
+Z_{\text{obs}} = \sqrt{5000}\,\frac{0,1494 - 1/7}{\sqrt{(1/7)(6/7)}} \approx 1,3221.
+\]
+Como $|Z_{\text{obs}}| = 1,3221 < 1,96$, \textbf{no se rechaza $H_0$} a nivel $0,05$: no hay evidencia suficiente para afirmar que la proporción de nacimientos los lunes difiera de $1/7$. El $p$-valor aproximado es
+\[
+p\text{-valor} \approx 2\big(1 - \Phi(1,3221)\big) \approx 0,1861.
+\]
+
+\item \textbf{Repetición para los seis días restantes:}
+
+Aplicando exactamente el mismo procedimiento a cada día de la semana se obtiene:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccccc}
+\toprule
+Día & Conteo & $\overline{x}_{\text{obs}}$ & $Z_{\text{obs}}$ & $p$-valor aprox. & Decisión ($\alpha = 0,05$) \\
+\midrule
+Lunes     & 747 & 0,1494 &  1,3221 & 0,18612 & No rechaza $H_0$ \\
+Martes    & 766 & 0,1532 &  2,0900 & 0,03662 & \textbf{Rechaza $H_0$} \\
+Miércoles & 749 & 0,1498 &  1,4030 & 0,16063 & No rechaza $H_0$ \\
+Jueves    & 741 & 0,1482 &  1,0796 & 0,28030 & No rechaza $H_0$ \\
+Viernes   & 714 & 0,1428 & $-0,0115$ & 0,99079 & No rechaza $H_0$ \\
+Sábado    & 659 & 0,1318 & $-2,2343$ & 0,02546 & \textbf{Rechaza $H_0$} \\
+Domingo   & 624 & 0,1248 & $-3,6489$ & 0,00026 & \textbf{Rechaza $H_0$} \\
+\bottomrule
+\end{tabular}
+\caption{Resultados de los tests individuales por día de la semana ($H_0: \theta_j = 1/7$).}
+\end{table}
+
+A nivel individual $0,05$, se rechaza que la probabilidad sea $1/7$ para \textbf{martes} (por exceso de nacimientos) y para \textbf{sábado y domingo} (por menor cantidad de nacimientos durante el fin de semana), mientras que para lunes, miércoles, jueves y viernes no se rechaza.
+
+\item \textbf{Nivel del test combinado $\psi$ y ajuste del nivel individual:}
+
+Sea $A_j$ el evento en que el $j$-ésimo test individual rechaza su respectiva hipótesis nula ($j = 1, \dots, 7$). El test global $\psi$ rechaza $H_0: \theta_1 = \dots = \theta_7 = 1/7$ cuando ocurre $\bigcup_{j=1}^7 A_j$. Como los conteos suman $5000$, los eventos $A_1, \dots, A_7$ no son independientes ni disjuntos, por lo que no es inmediato calcular la probabilidad exacta de la unión; sin embargo, bajo $H_0$ podemos acotarla usando la monotonía y la desigualdad de Boole (cota de la unión):
+\[
+A_1 \subseteq \bigcup_{j=1}^7 A_j \implies \alpha_{\text{ind}} \le \PP_{H_0}(\psi = 1) = \PP_{H_0}\!\left(\bigcup_{j=1}^7 A_j\right) \le \sum_{j=1}^7 \PP_{H_0}(A_j) = 7\alpha_{\text{ind}}.
+\]
+Con $\alpha_{\text{ind}} = 0,05$, el nivel asintótico de $\psi$ queda acotado entre $\mathbf{0,05}$ \textbf{y} $\mathbf{0,35}$ (es considerablemente mayor que el $0,05$ deseado).
+
+Para controlar el nivel global, si tomamos cada test individual a nivel $\alpha_{\text{ind}} = \alpha / 7 = 0,05 / 7 \approx 0,00714$ (criterio de Bonferroni), la misma cota asegura un nivel asintótico \textbf{menor o igual que $0,05$}:
+\[
+\lim_{n\to\infty} \PP_{H_0}(\psi = 1) \le \sum_{j=1}^7 \frac{0,05}{7} = 0,05.
+\]
+\textit{Nota:} esta elección garantiza que el nivel asintótico no supere $0,05$ (de hecho, con $\alpha/7 \approx 0,00714$ igualmente se rechaza $H_0$ gracias al domingo, cuyo $p$-valor es $0,00026 < 0,00714$), aunque al tratarse de una desigualdad el nivel efectivo queda levemente por debajo de $0,05$. Para obtener nivel asintótico exactamente igual a $0,05$ de forma natural conviene utilizar un único test conjunto como el del ítem siguiente.
+
+\item \textbf{Test asintótico del cociente de máxima verosimilitud (modelo Multinomial):}
+
+Sea $\mathbf{W} = (W_1, \dots, W_7) \sim \text{Mult}(n = 5000, \boldsymbol{\theta})$, con $\Theta = \{\boldsymbol{\theta} \in (0,1)^7 : \sum_{j=1}^7 \theta_j = 1\}$. La función de probabilidad puntual es
+\[
+f(\mathbf{w}; \boldsymbol{\theta}) = \frac{n!}{w_1!\cdots w_7!}\prod_{j=1}^7 \theta_j^{w_j}.
+\]
+Bajo $H_0$, $\boldsymbol{\theta}_0 = (1/7, \dots, 1/7)$. En todo $\Theta$, el EMV es $\widehat{\theta}_j = W_j / n$. Al formar el cociente $\lambda^*(\mathbf{W}) = f(\mathbf{W}; \boldsymbol{\theta}_0)/f(\mathbf{W}; \widehat{\boldsymbol{\theta}})$, la constante factorial se cancela y resulta:
+\[
+G^2 = -2\ln\lambda^*(\mathbf{W}) = 2\sum_{j=1}^7 W_j \ln\!\left(\frac{W_j}{n/7}\right).
+\]
+El modelo multinomial libre tiene $7 - 1 = 6$ parámetros independientes y bajo $H_0$ todos quedan fijos ($0$ parámetros libres), por lo que bajo $H_0$ se cumple $G^2 \xrightarrow{D} \chi^2_6$. El test de nivel asintótico $0,05$ rechaza $H_0$ si $G^2 \ge \chi^2_{6,\,0,05} \approx 12,5916$.
+
+Evaluando en los datos observados ($n/7 \approx 714,2857$):
+\[
+G^2_{\text{obs}} = 24,1001 > 12,5916, \qquad p\text{-valor} = \PP(\chi^2_6 \ge 24,1001) \approx 0,000501.
+\]
+Por lo tanto, \textbf{se rechaza $H_0$} a nivel $0,05$: existe fuerte evidencia estadística de que los nacimientos no se reparten con igual probabilidad en los siete días de la semana. *(Al explorar \texttt{chisq.test} en R, que calcula el estadístico de Pearson $\sum (W_j - n/7)^2/(n/7)$, se obtiene $23,62$ con $p\text{-valor} = 0,00061$, asintóticamente equivalente).*
+
+\item \textbf{Simulación bajo $H_0$ del estadístico de CMV ($N_{\text{rep}} = 10\,000$):}
+
+Con semilla \texttt{520}, generamos $N_{\text{rep}} = 10\,000$ vectores $\mathbf{W} \sim \text{Mult}(5000, (1/7, \dots, 1/7))$ mediante \texttt{rmultinom} y evaluamos $G^2$ en cada uno, obteniendo el vector \texttt{estadsimu}.
+\begin{itemize}
+    \item \textbf{Cuantil $0,95$ simulado:} $\widehat{q}_{0,95} = \mathbf{12,5967}$.
+    \item \textbf{Cuantil $0,95$ teórico de $\chi^2_6$:} $\chi^2_{6,\,0,05} = \mathbf{12,5916}$.
+\end{itemize}
+Ambos cuantiles son prácticamente idénticos (y el $p$-valor simulado resulta $0,0006$). En la Figura~\ref{fig:p5_ej20_e} se aprecia cómo la densidad estimada a partir de \texttt{estadsimu} se superpone casi de forma exacta con la densidad asintótica $\chi^2_6$, mostrando lo excelente que es la aproximación asintótica para $n = 5000$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.80\textwidth]{figuras/p5_ej20_e.pdf}
+    \caption{Estimación de densidad de \texttt{estadsimu} bajo $H_0$ y densidad teórica $\chi^2_6$.}
+    \label{fig:p5_ej20_e}
+\end{figure}
+
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Código en R:}
+\lstinputlisting{codigo_R/p5_ej20.R}
