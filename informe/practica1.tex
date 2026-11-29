@@ -1,0 +1,104 @@
+\section{Práctica 1. Estadística descriptiva}
+Se resuelven los ejercicios 1 y 9, que usan los datos de cáncer de páncreas
+que se retoman en el ejercicio 23 de la Práctica 5.
+
+\tema{Ejercicio 1. Frecuencias de diagnóstico en cáncer de páncreas}
+El archivo \texttt{Debernardi.csv} registra $n=590$ pacientes clasificados según la variable \texttt{diagnosis}: \texttt{1} (control sin enfermedad pancreática), \texttt{2} (afecciones hepatobiliares/pancreáticas benignas) y \texttt{3} (adenocarcinoma ductal pancreático, cáncer de páncreas).
+
+\inciso{a) Tabla de frecuencias.}
+\begin{center}
+\captionof{table}{Valores observados y frecuencias relativas de \texttt{diagnosis}.}
+\begin{tabular}{l r r}
+\toprule
+Diagnóstico & Frecuencia absoluta & Frecuencia relativa\\
+\midrule
+1 (Control) & 183 & $0{,}3102$\\
+2 (Benigno) & 208 & $0{,}3525$\\
+3 (Cáncer)  & 199 & $0{,}3373$\\
+\midrule
+Total & 590 & $1{,}0000$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\inciso{b) Gráfico de barras.}
+\begin{center}
+\includegraphics[width=.64\linewidth]{p1_ej01_barras.pdf}
+\captionof{figure}{Frecuencias relativas de los tres niveles de \texttt{diagnosis}.}
+\end{center}
+Los tres grupos tienen tamaños muestrales balanceados (entre el 31\,\% y el 35\,\% del total).
+\begin{lstlisting}
+pancreas <- read.csv("Conjuntos de datos/Debernardi.csv")
+frec_abs <- table(pancreas$diagnosis)
+frec_rel <- prop.table(frec_abs)
+barplot(frec_rel, names.arg = c("1: Control", "2: Benigno", "3: Cancer"))
+\end{lstlisting}
+
+\tema{Ejercicio 9. Distribución del biomarcador LYVE1 según diagnóstico}
+
+\inciso{a) Histogramas por grupo.}
+\begin{center}
+\includegraphics[width=.96\linewidth]{p1_ej09_hist_lyve1.pdf}
+\captionof{figure}{Histogramas de densidad de \texttt{LYVE1} según \texttt{diagnosis}.}
+\end{center}
+Los grupos 1 y 2 exhiben una fuerte asimetría hacia la derecha, con gran acumulación de observaciones próximas a cero y colas derechas hasta alrededor de 8 y 11, respectivamente. El grupo 3 presenta menor concentración cerca de cero y valores desplazados hacia niveles más altos (principalmente entre 0 y 15, con un dato cercano a 24).
+
+\inciso{b) Funciones de distribución empírica.}
+\begin{center}
+\includegraphics[width=.72\linewidth]{p1_ej09_ecdf.pdf}
+\captionof{figure}{Funciones de distribución empírica de \texttt{LYVE1} según \texttt{diagnosis}.}
+\end{center}
+La afirmación es \textbf{verdadera}: la acumulada empírica $\widehat F_3(t)$ del grupo con cáncer de páncreas queda sistemáticamente por debajo (y a la derecha) de $\widehat F_2(t)$ para todo $t>0$, lo que equivale a decir que para cualquier umbral $t$ la proporción de pacientes que superan ese valor ($1-\widehat F(t)$) es mayor entre quienes tienen cáncer de páncreas que entre quienes padecen otras enfermedades benignas asociadas.
+
+\inciso{c) Boxplots paralelos considerando el sexo.}
+\begin{center}
+\includegraphics[width=.78\linewidth]{p1_ej09_boxplot_sexo.pdf}
+\captionof{figure}{Boxplots paralelos de \texttt{LYVE1} según \texttt{diagnosis} y \texttt{sex}.}
+\end{center}
+\begin{center}
+\captionof{table}{Medianas y terceros cuartiles de \texttt{LYVE1} por diagnóstico y sexo.}
+\begin{tabular}{l rr rr}\toprule
+ & \multicolumn{2}{c}{Mediana} & \multicolumn{2}{c}{Tercer cuartil}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Diagnóstico & Mujeres & Varones & Mujeres & Varones\\\midrule
+1 (Control) & $0{,}02$ & $0{,}72$ & $1{,}01$ & $2{,}40$\\
+2 (Benigno) & $0{,}72$ & $1{,}67$ & $2{,}12$ & $4{,}07$\\
+3 (Cáncer)  & $5{,}50$ & $5{,}77$ & $8{,}17$ & $8{,}19$\\\bottomrule
+\end{tabular}
+\end{center}
+Consideramos la afirmación \textbf{verdadera en términos generales}. Lo que
+determina el nivel de \texttt{LYVE1} es el diagnóstico: al pasar al grupo 3 la
+mediana sube a alrededor de $5{,}5$ en ambos sexos, y en ese grupo las
+distribuciones de mujeres y varones prácticamente coinciden. El sexo solo
+produce diferencias menores, dentro de los grupos 1 y 2, donde los varones
+tienen medianas y terceros cuartiles algo mayores (por ejemplo, $0{,}72$
+frente a $0{,}02$ en el grupo 1). Esas diferencias, del orden de una unidad,
+son chicas frente a la diferencia entre diagnósticos y no cambian el
+ordenamiento de los grupos.
+
+\inciso{d) y e) Densidades estimadas y transformación logarítmica.}
+\begin{center}
+\includegraphics[width=.96\linewidth]{p1_ej09_hist_log.pdf}
+\captionof{figure}{Histogramas de densidad de $\log(\texttt{LYVE1})$ según \texttt{diagnosis}.}
+\end{center}
+\begin{center}
+\includegraphics[width=.92\linewidth]{p1_ej09_densidades.pdf}
+\captionof{figure}{Densidades estimadas superpuestas para \texttt{LYVE1} (izquierda) y $\log(\texttt{LYVE1})$ (derecha).}
+\end{center}
+En escala original, las densidades de los grupos 1 y 2 presentan un pico agudo cerca de cero, frente a una densidad más extendida y desplazada a la derecha en el grupo 3. Al tomar $\log(\texttt{LYVE1})$ se comprime la cola derecha y se expande la región cercana al cero, dejando ver una bimodalidad en los grupos 1 y 2 (un grupo de valores cercanos a $\approx -6$ y otro entre $0$ y $2$), mientras que el grupo 3 queda unimodal y concentrado en torno a $1{,}7$.
+
+\begin{lstlisting}
+pancreas$log_LYVE1 <- log(pancreas$LYVE1)
+par(mfrow = c(1, 3))
+for (g in 1:3) hist(pancreas$LYVE1[pancreas$diagnosis == g], freq = FALSE)
+for (g in 1:3) hist(pancreas$log_LYVE1[pancreas$diagnosis == g], freq = FALSE)
+
+plot(ecdf(pancreas$LYVE1[pancreas$diagnosis == 1]), do.points = FALSE, verticals = TRUE)
+plot(ecdf(pancreas$LYVE1[pancreas$diagnosis == 2]), do.points = FALSE, verticals = TRUE, add = TRUE)
+plot(ecdf(pancreas$LYVE1[pancreas$diagnosis == 3]), do.points = FALSE, verticals = TRUE, add = TRUE)
+
+boxplot(LYVE1 ~ sex + diagnosis, data = pancreas)
+plot(density(pancreas$LYVE1[pancreas$diagnosis == 1]))
+lines(density(pancreas$LYVE1[pancreas$diagnosis == 2]))
+lines(density(pancreas$LYVE1[pancreas$diagnosis == 3]))
+\end{lstlisting}

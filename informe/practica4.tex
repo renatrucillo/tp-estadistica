@@ -1,0 +1,403 @@
+\clearpage
+\section{Práctica 4. Bootstrap}
+\tema{Ejercicio 1. Estimadores plug-in}
+Sean $X_1,\ldots,X_n$ independientes con distribución común $F$. El método
+plug-in estima un parámetro $T(F)$ evaluando el mismo funcional en la
+distribución empírica $F_n$. Esta distribución asigna peso $1/n$ a cada
+observación; si un valor se repite, sus pesos se suman.
+
+\inciso{a) Media.} Para una variable con esperanza finita,
+$\mu=\int x\,dF(x)$. Al integrar respecto de $F_n$ la integral se convierte
+en una suma ponderada por las frecuencias observadas. Por lo tanto,
+\[
+ \widehat\mu=T(F_n)=\int x\,dF_n(x)=\sum_{i=1}^n x_i\frac{1}{n}=\bar x.
+\]
+
+\inciso{b) Varianza.} Si existe el segundo momento, podemos escribir
+$\sigma^2=E_F(X^2)-[E_F(X)]^2$. Reemplazamos ambas esperanzas por sus
+versiones empíricas:
+\[
+ \widehat\sigma^2_{\rm plug\text{-}in}
+ =\frac1n\sum_{i=1}^n x_i^2-\bar x^2
+ =\frac1n\sum_{i=1}^n(x_i-\bar x)^2.
+\]
+La última igualdad se obtiene al desarrollar el cuadrado y usar
+$\sum_i x_i=n\bar x$. El denominador es $n$ porque cada observación recibe
+masa $1/n$ bajo $F_n$.
+
+\inciso{c) Esperanza de una función.} Si $E_F|r(X)|<\infty$, aplicamos la
+misma regla a los valores transformados:
+\[
+ \widehat{T(F)}=E_{F_n}[r(X)]=\frac1n\sum_{i=1}^n r(x_i).
+\]
+
+\inciso{d) Probabilidad de un conjunto.} Para un conjunto medible $A$ tomamos
+$r(x)=\mathbf 1_{\{x\in A\}}$. Como la esperanza de un indicador es la
+probabilidad del evento, obtenemos
+\[
+ \widehat{P_F(X\in A)}
+ =\frac1n\sum_{i=1}^n\mathbf 1_{\{x_i\in A\}}
+ =\frac{\#\{i:x_i\in A\}}{n}.
+\]
+Por ejemplo, para $A=(-\infty,t]$ resulta exactamente $F_n(t)$.
+
+\medskip
+\textbf{Relación con el bootstrap.} Extraer observaciones independientes de
+$F_n$ equivale a elegir con reposición entre los $n$ datos originales. Si
+recalculamos un estimador en muchas de esas remuestras, su dispersión permite
+estimar el error estándar. Cuando se especifica una familia paramétrica,
+también podemos simular desde la distribución ajustada, como en el ejercicio 2.
+
+\clearpage
+\tema{Ejercicio 2. Emisiones por minuto bajo un modelo Poisson}
+\inciso{a.1) Primer momento.} Sean $X_1,\ldots,X_{15}$ conteos
+independientes con distribución $\operatorname{Pois}(\lambda)$. Como
+$E(X)=\lambda$, la ecuación de momentos da
+\[
+ T_1=\bar X,\qquad t_{1,\mathrm{obs}}=6908/15=460{,}5333.
+\]
+\inciso{a.2) Segundo momento.} Como $\operatorname{Var}(X)=\lambda$,
+se cumple $E(X^2)=\lambda+\lambda^2$. Sea
+$M_2=\frac{1}{n}\sum_i X_i^2$. Igualando $\lambda^2+\lambda=M_2$ y
+tomando la raíz no negativa,
+\[
+ T_2=\frac{\sqrt{1+4M_2}-1}{2},\qquad
+ M_{2,\mathrm{obs}}=217612{,}2667,\qquad t_{2,\mathrm{obs}}=465{,}9896.
+\]
+
+\inciso{b.1--b.4) Bootstrap de $T_1$.}
+Se generó una muestra de 15 conteos independientes con
+\texttt{rpois(15, lambda = t1\_obs)}. Su media fue $464{,}8667$. Se hicieron
+$B=1000$ repeticiones y se guardó una media por remuestra. Si
+$\overline{T^*}=B^{-1}\sum_b T_b^*$, la estimación bootstrap de la varianza es
+\[
+ s_*^2=\frac{1}{B-1}\sum_{b=1}^B(T_b^*-\overline{T^*})^2.
+\]
+Para $T_1$ se obtuvo $30{,}0812$. Bajo el modelo,
+$\operatorname{Var}(\bar X)=\lambda/n$ por independencia. Sustituyendo
+$t_{1,\mathrm{obs}}$ resulta $460{,}5333/15=30{,}7022$, cercano al valor
+simulado.
+
+\inciso{c) Bootstrap de $T_2$.} Para cada remuestra de 15 observaciones
+se usó la tasa $t_{2,\mathrm{obs}}$ y se volvió a calcular $T_2$ a partir
+del segundo momento de esa remuestra.
+\begin{center}
+\begin{tabular}{lrrrr}\toprule
+ & Observado & Primera réplica & Media bootstrap & Varianza bootstrap\\\midrule
+$T_1$ & 460,5333 & 464,8667 & 460,6890 & 30,0812\\
+$T_2$ & 465,9896 & 457,0028 & 466,1258 & 29,1109\\\bottomrule
+\end{tabular}
+\end{center}
+\figurasPcuatro{ej02_T1}{ej02_T2}{Distribución de las 1000 réplicas de cada
+estimador. La línea vertical señala su estimación original.}
+Ambos histogramas tienen un máximo central y forma aproximadamente acampanada.
+El de $T_2$ está desplazado hacia tasas mayores. Sus dispersiones son similares:
+los desvíos bootstrap son $5{,}48$ y $5{,}40$. La pequeña diferencia de
+varianzas en esta corrida no establece una ventaja general de $T_2$.
+
+\clearpage
+\tema{Ejercicio 3. Media y mediana de \texttt{datos1.txt}}
+En las $n=100$ observaciones, la media es $5{,}5746$ y la mediana es
+$5{,}9543$. Para $n$ par, R calcula la mediana promediando las posiciones
+$n/2$ y $n/2+1$ de la muestra ordenada.
+
+\inciso{a)--c) Remuestreo.} Se seleccionaron al azar 100 índices con
+reposición, cada índice con probabilidad $1/100$. Sobre las observaciones
+seleccionadas se calcularon \emph{ambas} medidas de posición. En la primera
+remuestra se obtuvieron una media de $5{,}1721$ y una mediana de $3{,}6411$.
+El procedimiento se repitió 1000 veces.
+\begin{lstlisting}
+boot_3 <- replicate(1000, {
+  x_boot <- sample(x, size = length(x), replace = TRUE)
+  c(media = mean(x_boot), mediana = median(x_boot))
+})
+\end{lstlisting}
+
+\inciso{d) Comparación de errores estándar.} Para cada fila de
+\texttt{boot\_3} se calculó el desvío muestral de las 1000 réplicas.
+\begin{center}
+\begin{tabular}{lrr}\toprule
+Medida & Estimación original & Error estándar bootstrap\\\midrule
+Media   & 5,5746 & 0,8582\\
+Mediana & 5,9543 & 1,4479\\\bottomrule
+\end{tabular}
+\end{center}
+La media presenta menos variación entre remuestras. El error estándar
+estimado de la mediana es $1{,}4479/0{,}8582\simeq1{,}69$ veces el de la
+media. Esta comparación describe la precisión de cada medida para su propio
+parámetro poblacional.
+
+\medskip
+\textbf{Intervalos utilizados en los ejercicios siguientes.}
+Si $\widehat\theta$ es el valor observado y $\widehat\theta^*_1,\ldots,
+\widehat\theta^*_B$ son sus réplicas, llamamos $s_*$ al desvío muestral de
+esas réplicas. Para el método normal se estima el error estándar por $s_*$
+y se centra el intervalo en el estimador observado. Para el método percentil
+se toman directamente los cuantiles empíricos de las réplicas:
+\[
+ I_{\rm normal}=[\widehat\theta-z_{0{,}025}\,s_*,\
+                  \widehat\theta+z_{0{,}025}\,s_*],\qquad
+ I_{\rm percentil}=[q^*_{0{,}025},q^*_{0{,}975}].
+\]
+Como en las tablas de la cátedra, $z_{0{,}025}\simeq1{,}96$ es el valor que
+deja área $0{,}025$ a su derecha en una $N(0,1)$. En cambio, $q^*_p$ es el
+cuantil empírico de las réplicas que deja una proporción $p$ de ellas a su
+\emph{izquierda}. Así, el intervalo percentil se queda con el 95\,\%
+central de las réplicas.
+
+\clearpage
+\tema{Ejercicio 4. ¿Son compatibles las tiradas con un dado equilibrado?}
+\inciso{a.1--a.2) Resultado par.} En un dado equilibrado hay tres caras
+pares y $\theta=P(X\text{ par})=3/6=0{,}5$. En las 100 tiradas observadas
+hubo 48 pares: $\widehat\theta=0{,}48$. Se extrajeron 100 resultados con
+reposición de esa misma muestra y se calculó la proporción de pares. En la
+primera remuestra fue $0{,}53$. Se guardaron $B=5000$ proporciones en
+\texttt{titas.boot}.
+
+\inciso{a.3--a.4) Forma y error estándar.} El histograma de los pares es
+aproximadamente simétrico y acampanado en torno a $0{,}48$. Dada la muestra
+original, el número de pares en una remuestra sigue una
+$\operatorname{Bin}(100,0{,}48)$, por lo que el desvío condicional de la
+proporción es $\sqrt{0{,}48(1-0{,}48)/100}\simeq0{,}0500$. El desvío
+de las 5000 réplicas fue $0{,}05017$.
+
+\inciso{a.5) Intervalos.} El método normal da
+$0{,}48\pm1{,}96(0{,}05017)=[0{,}3817;\,0{,}5783]$. El método percentil
+da $[0{,}38;\,0{,}58]$. Ambos contienen $0{,}5$: la frecuencia de pares
+es compatible con el equilibrio para este contraste.
+
+\inciso{b.1--b.5) Resultado igual a cinco.} Bajo equilibrio corresponde
+$\theta=1/6\simeq0{,}1667$. Se observaron 7 cincos en 100 tiradas y en la
+primera remuestra hubo 6. Repitiendo sobre las mismas 5000 remuestras se
+obtuvo un error estándar de $0{,}02518$. El histograma se concentra cerca de
+$0{,}07$ y tiene una cola algo más extendida hacia la derecha. En ambos
+paneles, dos valores consecutivos de la proporción difieren en $0{,}01$.
+\figurasPcuatro{ej04_pares}{ej04_cincos}{Proporciones bootstrap de pares
+(izquierda) y de cincos (derecha) en remuestras de 100 tiradas.}
+
+\begin{center}
+\begin{tabular}{lccc}\toprule
+Evento & Valor bajo equilibrio & IC normal del 95\,\% & IC percentil del 95\,\%\\\midrule
+Par & $1/2$ & $[0{,}3817;\,0{,}5783]$ & $[0{,}38;\,0{,}58]$\\
+Cinco & $1/6$ & $[0{,}0206;\,0{,}1194]$ & $[0{,}03;\,0{,}12]$\\\bottomrule
+\end{tabular}
+\end{center}
+Los dos intervalos para el cinco quedan por debajo de $1/6$. Hay evidencia
+contra el equilibrio al estudiar esa cara. Esto es compatible con el resultado
+del inciso (a): la proporción total de pares puede acercarse a $1/2$ aun si
+las seis caras tienen distintas probabilidades.
+
+\clearpage
+\tema{Ejercicio 5. Asociación entre precio y millaje de los Mustang}
+\inciso{a) Dispersión y correlación observada.} Se usaron los 25 autos de
+la guía. Para el auto $i$, sean $x_i$ el millaje (miles de millas) e $y_i$
+el precio publicado (miles de dólares). La correlación muestral fue
+\[
+ r=\frac{\sum_{i=1}^{25}(x_i-\bar x)(y_i-\bar y)}
+ {\sqrt{\sum_{i=1}^{25}(x_i-\bar x)^2\sum_{i=1}^{25}(y_i-\bar y)^2}}
+ =-0{,}8246.
+\]
+El diagrama muestra una asociación negativa marcada: los autos con mayor
+millaje tienden a ofrecerse a precios menores. Los precios presentan más
+dispersión entre los autos de menor millaje.
+
+\inciso{b) Unidad de remuestreo.} Cada auto aporta un par $(x_i,y_i)$. Se
+eligen con reposición 25 índices uniformes $I_1,\ldots,I_{25}$ y se calcula
+la correlación entre los pares $(x_{I_j},y_{I_j})$. Reutilizar el mismo
+índice para ambas variables conserva la asociación observada.
+\begin{lstlisting}
+rho_boot <- replicate(5000, {
+  filas <- sample.int(nrow(mustang), nrow(mustang), replace = TRUE)
+  cor(mustang$Price[filas], mustang$Miles[filas])
+})
+\end{lstlisting}
+
+\inciso{c) Distribución bootstrap.} Las 5000 correlaciones se concentran
+en valores negativos cercanos a $-0{,}82$. La cola hacia correlaciones de
+menor magnitud se extiende más. Esto permite apreciar una asimetría que un
+intervalo centrado en $r$ no reflejaría.
+\figurasPcuatro{ej05_dispersion}{ej05_correlacion}{Cada punto representa un auto.
+A la derecha, la variación de la correlación al remuestrear autos completos.}
+
+\inciso{d) Intervalo percentil.} Interpretando el nivel indicado en la guía
+como $0{,}95$, se toman los cuantiles $0{,}025$ y $0{,}975$ de las réplicas:
+\[
+ \boxed{I_{\rm percentil}(\rho)=[-0{,}9298;\,-0{,}7232].}
+\]
+Todos los valores del intervalo son negativos. Bajo el supuesto de que
+los autos son representativos de la población de interés, los datos respaldan
+una correlación poblacional negativa entre millaje y precio publicado.
+
+\clearpage
+\tema{Ejercicio 6. Diferencia de medianas de ingresos en la EPH}
+El archivo \texttt{eph21\_3T.csv} contiene 42\,348 personas con ingresos
+positivos: 21\,962 mujeres y 20\,386 varones. Sin embargo, solo trae las
+columnas \texttt{ingresototal} y \texttt{mujer}. Como falta
+\texttt{ingresototal.conruido}, la construimos tal como la describe la guía:
+\[
+ y_i=\texttt{ingresototal}_i+u_i,\qquad u_i\sim\mathcal U(-0{,}5;\,0{,}5)
+ \ \text{independientes}.
+\]
+Este ruido es menor que un peso. Rompe los empates producidos por el
+redondeo de los ingresos declarados (40\,992 de los 42\,348 valores repiten
+uno anterior) sin alterar las medianas en ninguna escala relevante.
+
+\inciso{a) Parámetro y estimador.}
+Sean $m_M$ y $m_V$ las medianas poblacionales de los ingresos totales de
+mujeres y varones, respectivamente, en la población con ingresos declarados
+positivos. Definimos $\Delta=m_M-m_V$. Se selecciona por el ingreso original
+y se calcula la mediana en cada grupo usando \texttt{ingresototal.conruido}:
+\[
+ \widehat\Delta=\operatorname{mediana}(y_{M,1},\ldots,y_{M,n_M})
+              -\operatorname{mediana}(y_{V,1},\ldots,y_{V,n_V}).
+\]
+Con esta convención una diferencia negativa indica una mediana inferior en
+el grupo de mujeres. La unidad de la diferencia es pesos. Se obtuvo
+\[
+ \widetilde y_M=29\,999{,}62,\qquad \widetilde y_V=38\,999{,}60,\qquad
+ \widehat\Delta=-8\,999{,}99 .
+\]
+La mediana del ingreso de las mujeres es unos 9\,000 pesos menor que la de
+los varones.
+
+\inciso{b) Una remuestra.} Se seleccionan con reposición $n_M$ ingresos
+entre los de las mujeres y, de forma independiente, $n_V$ entre los de los
+varones. Se calculan las dos medianas y se guarda
+$\Delta_b^*=\widetilde y_{M,b}^*-\widetilde y_{V,b}^*$. El remuestreo por
+grupo conserva los tamaños y las distribuciones empíricas de ambos grupos.
+En la primera remuestra se obtuvo $\Delta_1^*=-8\,600{,}09$.
+
+\inciso{c) Error estándar.} Se repite el paso anterior $B=5000$ veces.
+El histograma se construye con las diferencias $\Delta_b^*$. La estimación
+del error estándar es
+\[
+ s_{\Delta}^*=\sqrt{\frac{1}{4999}\sum_{b=1}^{5000}
+       (\Delta_b^*-\overline{\Delta^*})^2}=724{,}61,\qquad
+ \overline{\Delta^*}=\frac1{5000}\sum_{b=1}^{5000}\Delta_b^*=-8\,821{,}46 .
+\]
+\begin{center}
+\includegraphics[width=.7\linewidth]{ej06_diferencias.pdf}
+\captionof{figure}{Diferencias bootstrap de medianas (mujeres menos varones),
+$B=5000$. La línea vertical marca $\widehat\Delta$.}
+\end{center}
+El histograma no es suave. Los ingresos se declaran redondeados, sobre todo
+a miles de pesos, y el ruido de menos de un peso no altera esa estructura.
+Por eso las medianas remuestreadas caen casi siempre cerca de valores
+redondos y las diferencias se agrupan en pocos valores: alrededor de
+$-8\,000$ (34\,\% de las réplicas), $-9\,000$ (33\,\%), $-10\,000$
+(16\,\%), y $-8\,500$ y $-9\,500$ (9\,\% y 7\,\%).
+\inciso{d) Intervalos e interpretación.} Los dos intervalos que se deben
+evaluar son
+\[
+ [\widehat\Delta-z_{0{,}025}\,s_\Delta^*,\ \widehat\Delta+z_{0{,}025}\,s_\Delta^*],
+ \qquad [q^*_{0{,}025}(\Delta^*),\ q^*_{0{,}975}(\Delta^*)].
+\]
+Un intervalo enteramente negativo respalda $m_M<m_V$ y uno enteramente
+positivo respalda $m_M>m_V$. Si contiene cero, la igualdad es compatible con
+los datos según ese método. Con nivel 0,95 se obtuvo:
+\begin{center}
+\begin{tabular}{lrrc}\toprule
+Método & Inferior & Superior & ¿Contiene el 0?\\\midrule
+Normal    & $-10\,420{,}19$ & $-7\,579{,}78$ & No\\
+Percentil & $-9\,999{,}99$  & $-8\,000{,}15$ & No\\\bottomrule
+\end{tabular}
+\end{center}
+Ambos intervalos son enteramente negativos y quedan lejos del cero, que
+está a más de 12 errores estándar de $\widehat\Delta$. Los datos indican
+que el ingreso mediano de las mujeres es menor que el de los varones, con
+una diferencia de entre 8\,000 y 10\,000 pesos aproximadamente. Por la
+discretización que se ve en el histograma, los extremos del intervalo
+percentil coinciden con valores redondos. El intervalo normal supone una
+forma acampanada que esta distribución no tiene del todo. Aun así, la
+conclusión es la misma con los dos métodos.
+
+\clearpage
+\tema{Ejercicio 7. Bootstrap de la mediana y de la media del precio}
+\inciso{a) Mediana.} La mediana de los 25 precios originales fue $11{,}90$
+miles de dólares. En cada una de las 5000 remuestras se seleccionaron 25
+precios con reposición. Al ordenar la remuestra, su mediana es el dato en el
+puesto 13. Por eso cada réplica de la mediana coincide con alguno de los
+precios observados.
+
+\inciso{b) Distribución e intervalos para la mediana.} En las 5000 réplicas
+se observaron solo 17 medianas distintas. Los valores $11{,}8$, $11{,}9$
+y $12{,}9$ aparecieron 719, 783 y 740 veces, respectivamente. Entre los tres
+reunieron $2242/5000=0{,}4484$, es decir, el 44,84\,\% de todas las réplicas.
+\figurasPcuatro{ej07_mediana}{ej07_media}{Medianas y medias calculadas a partir de
+las mismas remuestras de precios. Los ejes horizontales están en miles de dólares.}
+La concentración en pocos precios y los huecos entre ellos hacen poco
+convincente una aproximación normal para esta mediana. El método percentil
+también tiene una limitación aquí: los extremos dependen de los pocos precios
+disponibles en las colas de la distribución remuestreada. Por ejemplo, el
+precio $21$ ya concentra 101 réplicas (2,02\,\%) y el valor anterior es
+$16$. Aumentar $B$ precisa esas frecuencias, pero la escasa resolución viene de
+los 25 precios originales. Por eso ninguno de los dos intervalos ofrece en
+esta muestra una aproximación claramente fiable al nivel nominal.
+
+\inciso{c) Media.} La media original fue $15{,}98$ miles de dólares. Como
+una media combina los 25 precios de la remuestra, puede tomar muchos valores
+intermedios. El histograma resultante es más suave, unimodal y aproximadamente
+acampanado. Para la media, el bootstrap resulta razonable en esta muestra.
+\begin{center}
+\begin{tabular}{lrr}\toprule
+Medida & Estimación (miles de dólares) & Error estándar bootstrap\\\midrule
+Mediana & 11,90 & 2,4038\\
+Media & 15,98 & 2,1944\\\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\tema{Ejercicio 8. Cubrimiento de intervalos para la mediana normal}
+\inciso{a) Implementación.} Para una muestra $x$ se generan $B$ remuestras
+de tamaño $n$ y se guardan sus medianas. El método 1 centra el intervalo en
+la mediana original y estima su error estándar con el desvío de las medianas
+remuestreadas. El método 2 usa los cuantiles de las distribuciones
+bootstrap. Las funciones empleadas en R tienen la siguiente estructura:
+\begin{lstlisting}
+boot.metodo.1 <- function(nivel, B, datos) {
+  replicas <- remuestrear_medianas(datos, B)
+  ic_normal(median(datos), replicas, nivel)
+}
+boot.metodo.2 <- function(nivel, B, datos) {
+  replicas <- remuestrear_medianas(datos, B)
+  ic_percentil(replicas, nivel)
+}
+\end{lstlisting}
+En \texttt{remuestrear\_medianas}, cada columna es una remuestra con
+reposición de los datos originales. En todos los tamaños considerados, $n$
+es par y R promedia los dos valores centrales.
+
+\inciso{b) y e) Una muestra de tamaño 30.} Para la muestra generada de
+$N(0,1)$ la mediana observada fue $-0{,}1853$. Con $B=2000$ y nivel $0{,}95$,
+se obtuvieron los intervalos
+\[
+ I_{\rm normal}=[-0{,}7436;\,0{,}3730],\qquad
+ I_{\rm percentil}=[-0{,}8190;\,0{,}1997].
+\]
+Ambos contienen la mediana poblacional, que por simetría es cero. La
+proporción de cubrimiento requiere repetir el experimento con nuevas muestras.
+
+\inciso{c)--e) Longitud y cubrimiento.} Para cada $n$ se generaron
+$N_{\rm rep}=1000$ muestras normales independientes. Dentro de cada muestra
+se usaron $B=2000$ réplicas bootstrap para ambos métodos. Para un intervalo
+$[L_j,U_j]$ se promediaron $U_j-L_j$ y
+$\mathbf 1_{\{L_j\leq0\leq U_j\}}$ sobre las 1000 muestras:
+\begin{center}
+\captionof{table}{Longitud promedio y porcentaje de intervalos que cubren la mediana verdadera.}
+\begin{tabular}{r rr rr}
+\toprule
+ & \multicolumn{2}{c}{Longitud promedio} & \multicolumn{2}{c}{Cubrimiento (\%)}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+$n$ & Normal & Percentil & Normal & Percentil\\\midrule
+30   & 0,9097 & 0,8668 & 94,8 & 95,1\\
+50   & 0,7022 & 0,6878 & 92,7 & 94,4\\
+100  & 0,4926 & 0,4823 & 92,0 & 93,0\\
+1000 & 0,1561 & 0,1544 & 95,1 & 95,3\\\bottomrule
+\end{tabular}
+\end{center}
+Al aumentar $n$, los intervalos se acortan. En esta corrida el percentil tuvo
+menor longitud promedio y mayor cubrimiento en los cuatro tamaños. Para
+$n=50$ y $n=100$ ambos quedaron por debajo del 95\,\% nominal; para $n=1000$ ambos
+quedaron cerca de ese nivel. Las proporciones fluctúan por simulación:
+cerca de $0{,}95$, su error estándar con 1000 muestras es aproximadamente
+$\sqrt{0{,}95(0{,}05)/1000}=0{,}0069$.

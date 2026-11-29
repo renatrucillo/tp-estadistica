@@ -1,21 +1,48 @@
-# TP Final - Introducción a la Estadística y Ciencia de Datos (UBA)
+# TP Final — Introducción a la Estadística y Ciencia de Datos (UBA, 2C 2026)
 
-Repositorio con las resoluciones, scripts en R y gráficos de:
-- **Práctica 1:** Ejercicios 1 y 9 (relacionados con el estudio de cáncer de páncreas).
-- **Práctica 5:** Ejercicios 9 (ítems a–f), 12, 18, 19, 20, 21, 22 y 23.
+**Integrantes:** Santino Corn · Martín Sánchez · Renato Trucillo Biglieri
 
----
+Versión unificada del trabajo práctico: un solo informe y un solo script de R con todas las prácticas.
 
-## ¿Qué copiar según lo que necesites?
+## Ejercicios resueltos
 
-1. **Para sumar directo al Overleaf del grupo (formato de Martín):**
-   - Copiá el contenido de [`practica1_y_5_overleaf.tex`](practica1_y_5_overleaf.tex) en un archivo `.tex` dentro de Overleaf y agregá `\input{practica1_y_5_overleaf}` al final de `main.tex`.
-   - Subí los **13 archivos `.pdf`** de la carpeta [`figuras/`](figuras/) adentro de la carpeta `graficos/` de Overleaf.
-2. **Para copiar y pegar desde un solo archivo de texto:**
-   - Abrí [`para_pasar_al_grupo_p5.txt`](para_pasar_al_grupo_p5.txt) (trae separado el bloque completo de R y el bloque completo de LaTeX).
-3. **Para correr el código en R:**
-   - [`TP_FINAL_P1_y_P5.R`](TP_FINAL_P1_y_P5.R): todo unificado en un solo script.
-   - [`codigo_R/`](codigo_R/): scripts separados ejercicio por ejercicio.
-   - [`datos/Debernardi.csv`](datos/Debernardi.csv): dataset incluido para que corra directo al clonar el repo.
-4. **Vista previa compilada:**
-   - [`main.pdf`](main.pdf): PDF compilado con todas las respuestas, tablas, código y gráficos.
+| Práctica | Ejercicios |
+|---|---|
+| 1. Estadística descriptiva | 1 y 9 (datos de cáncer de páncreas, relacionados con P5 ej. 23) |
+| 2. Estimación puntual | 14 y 19 |
+| 3. Intervalos de confianza | 11 |
+| 4. Bootstrap | 1 a 8 |
+| 5. Tests de hipótesis | 9 (con ítem f), 12, 18, 19, 20, 21, 22 y 23 |
+| 6. Regresión lineal | 7 a 12 |
+
+## Estructura
+
+```
+TP_final.pdf          Informe compilado (para leerlo sin compilar nada)
+TP FINAL.R            Script único con todas las prácticas, en orden (P1 → P6)
+Conjuntos de datos/   Datos que usa el script
+informe/              Fuente LaTeX del informe (para Overleaf)
+  main.tex            Archivo principal: P2 y P3, e incluye los demás
+  practica1.tex  practica4.tex  practica5.tex  practica6.tex
+  graficos/           Todos los gráficos que usa el informe
+```
+
+## Cómo correr el código
+
+1. Abrir R (o RStudio) con **la carpeta del repo como directorio de trabajo**.
+2. Ejecutar `source("TP FINAL.R", encoding = "UTF-8")`.
+3. Los resultados (tablas `.csv` y gráficos `.pdf`) se guardan en `Resultados/Practica_N/`.
+
+Paquetes necesarios: `Lock5Data` (P4 ej. 5 y 7), `matrixStats` (P4 ej. 8) y `MASS` (P6 ej. 12, viene con R). El script instala los dos primeros si faltan. Si R no puede instalarlos en la carpeta del sistema, conviene instalarlos a mano con `install.packages(c("Lock5Data", "matrixStats"))`.
+
+Todo usa semillas fijas, así que se obtienen los mismos números que en el informe. La corrida completa tarda unos 10 minutos; la parte más lenta es P4 ej. 8.
+
+## Cómo compilar el informe
+
+Subir la carpeta `informe/` comprimida en un `.zip` a Overleaf (*New Project → Upload Project*) y compilar `main.tex`.
+
+## Notas
+
+- **P4 ej. 6:** el CSV de la EPH que se distribuyó trae solo `ingresototal` y `mujer`. Como falta `ingresototal.conruido`, el script la genera como el ingreso más un ruido U(−0,5; 0,5), que es lo que describe la guía.
+- **P6 ej. 8:** `glakes.csv` tiene 31 cargamentos, aunque la guía menciona 30. Se usaron los 31.
+- Los cuantiles se escriben con la convención de la cátedra, con el área a la derecha: z<sub>α</sub>, t<sub>k;α</sub>, χ²<sub>k;α</sub>.

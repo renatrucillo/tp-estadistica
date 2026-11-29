@@ -1,0 +1,431 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,graphicx,xcolor,listings}
+\usepackage[a4paper,margin=2.35cm]{geometry}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{graficos/}{./}}
+\definecolor{azul}{HTML}{214D70}
+\captionsetup{font=small,labelfont=bf}
+\lstset{language=R,basicstyle=\small\ttfamily,breaklines=true,
+  showstringspaces=false,columns=fullflexible,keepspaces=true}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.42em}
+\newcommand{\tema}[1]{\subsection*{\color{azul}#1}}
+\newcommand{\inciso}[1]{\paragraph{#1}}
+\newcommand{\dosgraficos}[3]{%
+  \begin{center}
+  \includegraphics[width=.49\linewidth]{ej14_n#1_a.pdf}\hfill
+  \includegraphics[width=.49\linewidth]{ej14_n#1_c.pdf}
+  \captionof{figure}{#2}\label{#3}
+  \end{center}}
+\newcommand{\EMV}{\mathrm{EMV}}
+\newcommand{\mom}{\mathrm{mom}}
+\newcommand{\figurasPcuatro}[3]{%
+  \begin{center}
+  \includegraphics[width=.49\linewidth]{#1.pdf}\hfill
+  \includegraphics[width=.49\linewidth]{#2.pdf}
+  \captionof{figure}{#3}
+  \end{center}}
+\begin{document}
+{\small UNIVERSIDAD DE BUENOS AIRES \hfill SEGUNDO CUATRIMESTRE DE 2026}\par
+{\Large\bfseries Introducción a la Estadística y Ciencia de Datos}\par
+{\LARGE\bfseries Trabajo práctico final}\par
+Santino Corn \quad·\quad Martín Sánchez \quad·\quad Renato Trucillo Biglieri
+\medskip\hrule\medskip
+
+\input{practica1}
+
+\clearpage
+\section{Práctica 2. Estimación puntual}
+\tema{Ejercicio 14. Estimación de una distribución exponencial}
+\inciso{a) Muestra y función de distribución empírica.}
+Sea $X_1,\ldots,X_n$ una muestra aleatoria exponencial de tasa $\lambda=1$.
+Para $x\geq0$, la densidad es $f_\lambda(x)=\lambda e^{-\lambda x}$.
+Integrando desde $0$ hasta $x$ y considerando el soporte, resulta
+\[
+ F_\lambda(x)=
+ \begin{cases}
+ 0, & x<0,\\
+ 1-e^{-\lambda x}, & x\geq0.
+ \end{cases}
+ \qquad
+ \widehat F_n(x)=\frac{1}{n}\sum_{i=1}^n\mathbf 1_{\{X_i\leq x\}}.
+\]
+$\widehat F_n(x)$ es la proporción de observaciones menores o iguales que $x$.
+Se generaron $n=100$ observaciones en R con la semilla 214. Para un valor fijo
+de $x$, cada indicador vale cero o uno. Al cruzar una observación, la acumulada
+empírica aumenta en $1/100$ (las observaciones son distintas con probabilidad uno).
+El panel izquierdo de la figura~\ref{fig:100} la compara con $F_1$.
+
+\inciso{b) Estimación de la tasa.}
+Como $E_\lambda(X)=1/\lambda$, el método de los momentos iguala $1/\lambda$
+a $\bar X$, de donde $\widehat\lambda_{\mom}=1/\bar X$.
+Por independencia, para una muestra no negativa la verosimilitud y su logaritmo son
+\[
+ L(\lambda)=\lambda^n e^{-\lambda\sum_i x_i},\qquad
+ \ell(\lambda)=n\log\lambda-\lambda\sum_i x_i,\qquad \lambda>0.
+\]
+Entonces $\ell'(\lambda)=n/\lambda-\sum_i x_i$ se anula en
+$n/\sum_i x_i$. Como $\ell''(\lambda)=-n/\lambda^2<0$, este punto es el máximo.
+Así, ambos métodos dan exactamente el mismo estimador:
+\[
+ \boxed{\widehat\lambda_{\EMV}=\widehat\lambda_{\mom}=\frac1{\bar X}}.
+\]
+En la muestra de 100 datos, $\bar x=1{,}0444498$ y
+$\widehat\lambda=0{,}9574419$.
+
+\newpage
+\inciso{c) Estimación paramétrica de la acumulada.}
+Reemplazamos $\lambda$ por su estimación en la acumulada del modelo. Se obtiene
+$\widetilde F_n(x)=1-\exp(-\widehat\lambda x)$ para $x\geq0$ y cero para $x<0$.
+Ambas estimaciones usan las mismas observaciones. La empírica asigna masa $1/n$
+a cada dato, mientras que la paramétrica incorpora la forma exponencial.
+\dosgraficos{100}{Muestra de 100 observaciones. A la izquierda se compara la
+empírica con la acumulada verdadera. A la derecha se agrega la acumulada
+exponencial ajustada a los mismos datos.}{fig:100}
+
+Como $\widehat\lambda=0{,}9574419<1$, la curva ajustada queda por debajo de la
+verdadera para $x>0$. Para precisar la comparación usamos la distancia vertical
+máxima $D(G,F_1)=\sup_x|G(x)-F_1(x)|$. En esta muestra baja de $0{,}0732$ para
+la empírica a $0{,}0160$ para la paramétrica. En este sentido, la propuesta
+mejora la estimación. El resultado se refiere a esta muestra y al modelo
+exponencial especificado.
+
+\inciso{d) Repetición con 10 y 1000 observaciones.}
+Se mantuvieron la tasa y el procedimiento. Cada fila corresponde a una muestra
+generada por separado; el orden de generación fue $100$, $10$, $1000$.
+\begin{center}
+\captionof{table}{Tasas estimadas y distancias a la acumulada verdadera.}
+\begin{tabular}{r r r r r}
+\toprule
+$n$ & $\bar x$ & $\widehat\lambda_{\mom}=\widehat\lambda_{\EMV}$
+& $D(\widehat F_n,F_1)$ & $D(\widetilde F_n,F_1)$\\
+\midrule
+10   & $0{,}9342506$ & $1{,}0703766$ & $0{,}2078$ & $0{,}0250$\\
+100  & $1{,}0444498$ & $0{,}9574419$ & $0{,}0732$ & $0{,}0160$\\
+1000 & $0{,}9395859$ & $1{,}0642987$ & $0{,}0464$ & $0{,}0229$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Para calcular la distancia de la empírica se evaluaron, en cada dato ordenado
+$x_{(i)}$, los errores a ambos lados del salto:
+\[
+ D(\widehat F_n,F_1)=\max_{1\leq i\leq n}\max\left\{
+ \left|F_1(x_{(i)})-\frac{i-1}{n}\right|,
+ \left|F_1(x_{(i)})-\frac{i}{n}\right|\right\}.
+\]
+Para la curva ajustada, cuando $\widehat\lambda\neq1$, la diferencia máxima se
+alcanza en $x_*=\log(\widehat\lambda)/(\widehat\lambda-1)$, al igualar las
+derivadas de ambas acumuladas. Se evaluó
+$|\widetilde F_n(x_*)-F_1(x_*)|$.
+
+\newpage
+\dosgraficos{10}{Muestra de 10 observaciones. Cada salto de la empírica mide
+$0{,}1$. La curva ajustada queda por encima de la verdadera para $x>0$
+porque $\widehat\lambda>1$.}{fig:10}
+La separación máxima de la empírica equivale a unos $20{,}8$ puntos
+porcentuales de probabilidad acumulada. Al ajustar la tasa del modelo,
+esa diferencia se reduce a $2{,}5$ puntos.
+\dosgraficos{1000}{Muestra de 1000 observaciones. Los saltos miden $0{,}001$.
+La tasa ajustada vuelve a superar a 1 y la acumulada paramétrica queda por
+encima de la verdadera.}{fig:1000}
+En estas tres realizaciones, el error máximo de la empírica disminuye al crecer
+$n$. La curva paramétrica resulta más cercana en los tres casos, aunque
+la muestra de 100 da una tasa más próxima a 1 que la de 1000. La consistencia
+describe qué ocurre al crecer $n$ en probabilidad y permite fluctuaciones entre
+muestras concretas.
+
+\textbf{Cálculo en R.} Las instrucciones centrales de cada repetición fueron
+\begin{lstlisting}
+x <- rexp(n, rate = 1)
+F_empirica <- ecdf(x)
+lambda_mom <- 1 / mean(x)
+lambda_emv <- n / sum(x)
+F_ajustada <- function(t) pexp(t, rate = lambda_emv)
+\end{lstlisting}
+
+\newpage
+\tema{Ejercicio 19. Estimación del extremo de una uniforme}
+Sea $X_1,\ldots,X_n$ una muestra aleatoria de $U(0,\theta)$ con $\theta>0$ y
+sea $M_n=X_{(n)}=\max_i X_i$. Del ejercicio 10 se obtienen los dos
+estimadores que compararemos. En efecto, para datos no negativos,
+$L(\theta)=\theta^{-n}\mathbf{1}_{\{\theta\geq M_n\}}$, cuyo máximo se
+alcanza en $M_n$. Por otro lado, $E_\theta(X)=\theta/2$ da
+$\widehat\theta_{\mom}=2\bar X$.
+
+\inciso{a) Consistencia y distribución asintótica del EMV.}
+Por independencia, para $0\leq t\leq\theta$,
+\[
+ P_\theta(M_n\leq t)=\prod_{i=1}^n P_\theta(X_i\leq t)
+ =\left(\frac{t}{\theta}\right)^n.
+\]
+Dado que $M_n\leq\theta$ casi seguramente, para $0<\varepsilon<\theta$,
+\[
+ P_\theta(|M_n-\theta|\geq\varepsilon)
+ =P_\theta(M_n\leq\theta-\varepsilon)
+ =\left(1-\frac{\varepsilon}{\theta}\right)^n\longrightarrow0 .
+\]
+Para $\varepsilon\geq\theta$ la probabilidad es cero. Por definición,
+$M_n\xrightarrow{P}\theta$. Para obtener la ley límite, fijemos $w\geq0$.
+Para $n>w/\theta$, la continuidad de la distribución da
+\[
+ P_\theta\big(n(\theta-M_n)>w\big)
+ =\left(1-\frac{w}{n\theta}\right)^n
+ \longrightarrow e^{-w/\theta}.
+\]
+Esta es la función de supervivencia de una exponencial de tasa $1/\theta$.
+Como $n(\theta-M_n)\geq0$, concluimos
+\[
+ \boxed{n(\theta-\widehat\theta_{\EMV})
+ \xrightarrow{D}\operatorname{Exp}(\text{tasa }1/\theta)}.
+\]
+
+\inciso{b) Consistencia y distribución asintótica del estimador de momentos.}
+Como $E_\theta(X_i)=\theta/2$ y $\operatorname{Var}_\theta(X_i)=\theta^2/12$,
+la ley de los grandes números da $\bar X\xrightarrow{P}\theta/2$, y por lo
+tanto $2\bar X\xrightarrow{P}\theta$. Aplicando el teorema central del límite
+a las observaciones independientes e idénticamente distribuidas,
+\[
+ \frac{\sqrt n(\bar X-\theta/2)}{\theta/\sqrt{12}}
+ \xrightarrow{D}N(0,1).
+\]
+Puesto que $2\sqrt n(\bar X-\theta/2)=\sqrt n(2\bar X-\theta)$, resulta
+\[
+ \boxed{\sqrt n(\widehat\theta_{\mom}-\theta)
+ \xrightarrow{D}N\!\left(0,\frac{\theta^2}{3}\right)}.
+\]
+
+\newpage
+\inciso{c.i) Probabilidad de estimar con error menor que 0,01.}
+Para $\theta_0=1$ y $\varepsilon=0{,}01$ buscamos
+$p_n=P_{\theta_0}(|\widehat\theta_n-\theta_0|<\varepsilon)$.
+Se fijó la semilla 219. En cada una de $K=1000$ repeticiones se generó una
+muestra de $U(0,1)$ y se calcularon ambos estimadores sobre esos mismos datos.
+
+\textbf{A y B.} Para la primera muestra de tamaño 10,
+$\widehat\theta_{\mom}=0{,}8689777$ y $\widehat\theta_{\EMV}=0{,}8022669$.
+Los errores absolutos fueron $0{,}1310223$ y $0{,}1977331$.
+En ambos casos, la condición estricta de error menor que $0{,}01$ dio
+\texttt{FALSE}.
+
+\textbf{C y D.} Para cada estimador y repetición $j$ se registró el indicador
+$I_j=\mathbf{1}_{\{|\widehat\theta^{(j)}-\theta_0|<\varepsilon\}}$.
+Los vectores \texttt{pmom} y \texttt{pemv} contienen esos valores lógicos.
+Su promedio $\widehat p_n=K^{-1}\sum_{j=1}^K I_j$ estima la probabilidad
+buscada. Para $n=10$ se obtuvieron 46 aciertos para momentos y 97 para el
+EMV, es decir, $0{,}046$ y $0{,}097$, respectivamente.
+\begin{lstlisting}
+estimaciones <- replicate(K, {
+  x <- runif(n, min = 0, max = theta0)
+  c(mom = 2 * mean(x), emv = max(x))
+})
+pmom <- abs(estimaciones["mom", ] - theta0) < epsilon
+pemv <- abs(estimaciones["emv", ] - theta0) < epsilon
+c(momentos = mean(pmom), EMV = mean(pemv))
+\end{lstlisting}
+
+\inciso{c.ii) Comparación según el tamaño de muestra.}
+\begin{center}
+\captionof{table}{Probabilidad de error absoluto menor que $0{,}01$.
+Las frecuencias corresponden a 1000 repeticiones por tamaño.}
+\begin{tabular}{r rr rr}
+\toprule
+ & \multicolumn{2}{c}{Frecuencia simulada} & \multicolumn{2}{c}{Aproximación asintótica}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+$n$ & Momentos & EMV & Momentos & EMV\\
+\midrule
+10      & $0{,}046$ & $0{,}097$ & $0{,}04368$ & $0{,}09516$\\
+100     & $0{,}154$ & $0{,}634$ & $0{,}13751$ & $0{,}63212$\\
+500     & $0{,}312$ & $0{,}994$ & $0{,}30146$ & $0{,}99326$\\
+1000    & $0{,}435$ & $1{,}000$ & $0{,}41612$ & $0{,}99995$\\
+2000    & $0{,}553$ & $1{,}000$ & $0{,}56142$ & $1{,}00000$\\
+5000    & $0{,}788$ & $1{,}000$ & $0{,}77933$ & $1{,}00000$\\
+10000   & $0{,}902$ & $1{,}000$ & $0{,}91674$ & $1{,}00000$\\
+100000  & $1{,}000$ & $1{,}000$ & $1{,}00000$ & $1{,}00000$\\
+\bottomrule
+\end{tabular}
+\end{center}
+A $n=500$, el máximo cae a distancia menor que $0{,}01$ de 1 en 994 de las
+1000 muestras, frente a 312 para momentos. A $n=100000$, ambos registran
+1000 aciertos. Los valores 1 en las columnas simuladas indican acierto en todas
+las repeticiones; en las columnas asintóticas interviene el redondeo.
+
+\newpage
+\textbf{Tasas de convergencia y relación con el ECM.}
+Para esta tolerancia preferimos el EMV. El error típico del máximo es de orden
+$1/n$, mientras que el de momentos es de orden $1/\sqrt n$. La comparación
+se refiere a la escala de los errores de estimación. Se puede verificar con los
+errores cuadráticos medios (ECM) del ejercicio 10.
+Como $M_n/\theta$ tiene acumulada $u^n$ en $[0,1]$, su densidad es $nu^{n-1}$.
+De allí,
+\[
+ E_\theta(M_n^k)=\theta^k\int_0^1 u^k n u^{n-1}\,du
+ =\frac{n\theta^k}{n+k}\quad (k=1,2).
+\]
+Sustituyendo en $E_\theta[(M_n-\theta)^2]$ y usando la insesgadez de $2\bar X$,
+\[
+ \operatorname{ECM}(M_n)
+ =\theta^2\!\left(\frac n{n+2}-\frac{2n}{n+1}+1\right)
+ =\frac{2\theta^2}{(n+1)(n+2)},\qquad
+ \operatorname{ECM}(2\bar X)=4\frac{\theta^2}{12n}=\frac{\theta^2}{3n}.
+\]
+El EMV tiene menor ECM para $n>2$, lo que abarca todos los tamaños simulados.
+Entre los dos estimadores del ejercicio 19, la elección coincide con el criterio
+del ejercicio 10. Allí también se estudió el máximo corregido
+$(n+1)M_n/n$, cuyo ECM es $\theta^2/[n(n+2)]$; ese tercer estimador queda
+fuera de esta simulación.
+
+\inciso{c.iii) Aproximación de las probabilidades mediante las leyes límite.}
+Para el máximo, $\theta-M_n\geq0$. Usando la exponencial deducida en (a),
+\[
+ P_\theta(|M_n-\theta|<\varepsilon)
+ =P_\theta\big(n(\theta-M_n)<n\varepsilon\big)
+ \approx 1-e^{-n\varepsilon/\theta}.
+\]
+Para momentos, si $\Phi$ es la acumulada de una normal estándar, (b) permite
+aproximar la probabilidad central mediante
+\[
+ P_\theta(|2\bar X-\theta|<\varepsilon)
+ \approx P\!\left(|Z|<\frac{\varepsilon\sqrt{3n}}{\theta}\right)
+ =2\Phi\!\left(\frac{\varepsilon\sqrt{3n}}{\theta}\right)-1,
+ \quad Z\sim N(0,1).
+\]
+La tabla muestra buen acuerdo para estos tamaños. Para el EMV hay además un
+control exacto: $p_n=1-(1-\varepsilon/\theta)^n$ si $0<\varepsilon<\theta$.
+Con $n=100$ da $1-0{,}99^{100}=0{,}63397$, frente a $0{,}634$ en la
+simulación y $0{,}63212$ en la aproximación exponencial.
+
+Para momentos, la mayor diferencia observada es $0{,}435-0{,}41612=0{,}01888$
+en $n=1000$. El error estándar estimado de esa proporción simulada es
+$\sqrt{0{,}435(1-0{,}435)/1000}\simeq0{,}0157$. La diferencia equivale
+a unos $1{,}2$ errores estándar de simulación: estas frecuencias tienen
+variabilidad aun si la aproximación teórica es precisa.
+
+\clearpage
+\section{Práctica 3. Intervalos de confianza}
+\tema{Ejercicio 11. Dos intervalos para una proporción}
+
+Sea $X_1,\ldots,X_n$ una muestra aleatoria de una Bernoulli de parámetro
+$p\in(0,1)$. La cantidad de éxitos es $S=\sum_{i=1}^n X_i\sim
+\operatorname{Bin}(n,p)$ y la proporción muestral es $\widehat p=S/n=\bar X$.
+Como $E(\widehat p)=p$ y $\operatorname{Var}(\widehat p)=p(1-p)/n$, por el
+teorema central del límite
+\[
+ Z_n=\frac{\sqrt n(\widehat p-p)}{\sqrt{p(1-p)}}\xrightarrow{D}N(0,1).
+\]
+Para un nivel asintótico de $0{,}95$, tomamos
+$z=z_{0{,}025}\simeq1{,}96$, el valor que deja área $0{,}025$ a su derecha
+en una $N(0,1)$. Así, $P_p(-z\leq Z_n\leq z)$
+tiende a $0{,}95$. Los dos métodos parten de esta misma relación.
+
+\inciso{Método 1. Sustitución en la varianza (Wald).}
+Por la ley de los grandes números, $\widehat p\xrightarrow{P}p$. Podemos
+estimar el error estándar por $\sqrt{\widehat p(1-\widehat p)/n}$.
+Por el teorema de Slutsky, la estandarización con este error estimado conserva
+el límite normal. Al despejar $p$ resulta
+\[
+ \boxed{I_{\mathrm W}=
+ \left[\widehat p-z\sqrt{\frac{\widehat p(1-\widehat p)}n},\
+       \widehat p+z\sqrt{\frac{\widehat p(1-\widehat p)}n}\right]}.
+\]
+Se conservaron los extremos que da la fórmula, incluidos los que quedaran
+fuera de $[0,1]$. Esto determina la longitud que se compara en (a).
+Cuando $S=0$ o $S=n$, la fórmula produce un intervalo de longitud cero.
+
+\inciso{Método 2. Inversión de la cuadrática (Wilson).}
+Conservamos $p$ en la varianza y buscamos todos los valores compatibles
+con la desigualdad central. Como $0<p<1$, podemos elevar al cuadrado y
+multiplicar por $p(1-p)$:
+\begin{align*}
+ n(\widehat p-p)^2 &\leq z^2p(1-p),\\
+ (n+z^2)p^2-(2n\widehat p+z^2)p+n\widehat p^{\,2}&\leq0.
+\end{align*}
+El coeficiente de $p^2$ es positivo. La desigualdad se cumple entre las
+dos raíces. Aplicando la fórmula cuadrática y simplificando se obtiene
+$I_{\mathrm S}=[c-h,c+h]$, donde
+\[
+ \boxed{c=\frac{\widehat p+z^2/(2n)}{1+z^2/n},\qquad
+ h=\frac{z}{1+z^2/n}
+     \sqrt{\frac{\widehat p(1-\widehat p)}n+\frac{z^2}{4n^2}}}.
+\]
+Por ejemplo, si $S=0$, queda $I_{\mathrm S}=[0,z^2/(n+z^2)]$.
+Con $n=20$ el extremo superior vale aproximadamente $0{,}1611$.
+
+\clearpage
+\inciso{Diseño de la simulación.}
+Se fijó la semilla 311. Para cada combinación de
+$n\in\{20,50,100\}$ y $p\in\{0{,}10;\,0{,}50\}$ se generaron $k=2000$
+muestras independientes. En cada repetición se calcularon los dos intervalos
+sobre los mismos datos, lo que permite compararlos muestra por muestra.
+Para cada método $m$ y repetición $j$ se guardaron los extremos $L_{jm}$ y
+$U_{jm}$, la longitud $U_{jm}-L_{jm}$ y el indicador
+$\mathbf{1}_{\{L_{jm}\leq p\leq U_{jm}\}}$.
+En total se obtuvieron 12\,000 muestras y 24\,000 intervalos.
+
+\inciso{a) Estimación de la longitud esperada.}
+Para cada combinación de $n$ y $p$, la media de las 2000 longitudes estima
+la longitud esperada del intervalo bajo ese valor de $p$:
+\[
+ \widehat{E_p(\mathrm{longitud}_m)}
+ =\frac1k\sum_{j=1}^{k}(U_{jm}-L_{jm}).
+\]
+\inciso{b) Cubrimiento empírico.}
+Para estimar $P_p(L_m\leq p\leq U_m)$ se calculó la proporción de intervalos
+que contuvieron al valor verdadero usado para generar la muestra:
+\[
+ \widehat C_m=\frac1k\sum_{j=1}^{k}
+ \mathbf{1}_{\{L_{jm}\leq p\leq U_{jm}\}}.
+\]
+
+\begin{center}
+\captionof{table}{Longitud media y porcentaje de intervalos que contienen a $p$.
+El cubrimiento nominal es 95\,\%.}
+\begin{tabular}{rr rr rr}
+\toprule
+ & & \multicolumn{2}{c}{Longitud media} & \multicolumn{2}{c}{Cubrimiento (\%)}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+$n$ & $p$ & Wald & Wilson & Wald & Wilson\\
+\midrule
+20 & $0{,}10$ & $0{,}2349$ & $0{,}2634$ & $87{,}85$ & $95{,}55$ \\
+50 & $0{,}10$ & $0{,}1599$ & $0{,}1655$ & $88{,}00$ & $97{,}00$ \\
+100 & $0{,}10$ & $0{,}1159$ & $0{,}1177$ & $92{,}55$ & $92{,}95$ \\
+20 & $0{,}50$ & $0{,}4273$ & $0{,}3931$ & $96{,}40$ & $96{,}40$ \\
+50 & $0{,}50$ & $0{,}2743$ & $0{,}2645$ & $93{,}60$ & $93{,}60$ \\
+100 & $0{,}50$ & $0{,}1950$ & $0{,}1914$ & $93{,}65$ & $93{,}65$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Interpretación de las longitudes.}
+Para cada $p$ fijo, las longitudes medias de ambos métodos disminuyen al
+aumentar $n$, de acuerdo con la reducción del error estándar. Con $p=0{,}10$
+Wald es más corto en promedio para los tres tamaños. Con $p=0{,}50$ ocurre
+lo contrario. Esta diferencia se entiende al observar las muestras extremas:
+cerca de cero, Wald puede producir intervalos muy cortos incluso cuando la
+incertidumbre sobre $p$ sigue siendo importante.
+
+\textbf{Interpretación del cubrimiento.}
+Con $n=20$ y $p=0{,}10$, Wald cubrió el valor verdadero en
+1757 de las 2000 muestras y Wilson en 1911. En este escenario,
+$P(S=0)=0{,}9^{20}\simeq0{,}1216$. Cada vez que ocurre ese evento, Wald
+produce $[0,0]$ y Wilson produce un intervalo que sí contiene $0{,}10$.
+Por sí solo, ese evento limita el cubrimiento poblacional de Wald a lo sumo
+a $1-0{,}9^{20}\simeq0{,}8784$. Esto explica por qué la menor longitud
+observada viene acompañada de una pérdida de cubrimiento.
+
+Para $p=0{,}50$, los dos métodos dan el mismo cubrimiento empírico para cada
+$n$ de la tabla, aunque sus longitudes difieren. En estos tres tamaños,
+los valores enteros de $S$ para los cuales el intervalo contiene a $0{,}50$
+coinciden: de 6 a 14 con $n=20$, de 19 a 31 con $n=50$ y de 41 a 59
+con $n=100$, en todos los casos incluidos los extremos. Por eso, en cada
+muestra ambos métodos tienen el mismo indicador de cubrimiento. La
+discreción de $S$ y la variabilidad de las 2000 repeticiones permiten que los
+porcentajes queden por encima o por debajo del 95\,\% nominal.
+
+\input{practica4}
+\input{practica5}
+\input{practica6}
+\end{document}

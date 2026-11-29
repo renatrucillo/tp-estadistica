@@ -1,0 +1,347 @@
+\clearpage
+\section{Práctica 6. Regresión lineal}
+En toda la sección se usa el modelo lineal $Y=X\beta+\varepsilon$, con
+$\varepsilon\sim N_n(0,\sigma^2 I)$ cuando se hacen tests. El estimador de
+cuadrados mínimos es $\widehat\beta=(X^tX)^{-1}X^tY$ y
+$\operatorname{Var}(\widehat\beta)=\sigma^2(X^tX)^{-1}$. Con $p$ coeficientes,
+el test de $H_0:\beta_j=0$ usa
+$T=\widehat\beta_j/\widehat{\rm se}(\widehat\beta_j)\sim t_{n-p}$ bajo $H_0$ y
+rechaza a nivel $\alpha$ si $|T|>t_{n-p;\alpha/2}$, el valor que deja área
+$\alpha/2$ a su derecha, como en las tablas de la cátedra.
+
+\tema{Ejercicio 7. Entrenamiento y testeo en \texttt{credit.txt}}
+Con la semilla 607 se eligieron al azar 267 de los 400 clientes
+($\approx2/3$) para el grupo de entrenamiento. Los 133 restantes forman el
+grupo de testeo. Para cada uno de los $2^3=8$ subconjuntos de
+$\{\texttt{Income},\texttt{Cards},\texttt{Age}\}$ se ajustó
+\texttt{Balance} con intercept usando solo el entrenamiento. Luego se
+calculó $W=\sum_{i\in\text{testeo}}(Y_i-\widehat Y_i)^2$:
+\begin{center}
+\captionof{table}{Suma de errores cuadráticos de predicción en el grupo de testeo.}
+\begin{tabular}{lr}\toprule
+Variables explicativas & $W$\\\midrule
+\texttt{Income}               & 22\,576\,311\\
+\texttt{Income}, \texttt{Age} & 22\,666\,648\\
+\texttt{Income}, \texttt{Cards} & 23\,620\,359\\
+\texttt{Income}, \texttt{Cards}, \texttt{Age} & 23\,714\,606\\
+Solo intercept                & 29\,281\,013\\
+\texttt{Age}                  & 29\,328\,836\\
+\texttt{Cards}                & 30\,204\,736\\
+\texttt{Cards}, \texttt{Age}  & 30\,265\,283\\\bottomrule
+\end{tabular}
+\end{center}
+Se elige el modelo $\texttt{Balance}=\beta_0+\beta_1\texttt{Income}+\varepsilon$.
+La tabla se divide en dos bloques: los cuatro modelos que incluyen
+\texttt{Income} tienen $W$ cercano a $2{,}3\times10^7$, y los que no lo
+incluyen quedan alrededor de $2{,}9$--$3{,}0\times10^7$, prácticamente igual
+que predecir con la media. Agregar \texttt{Age} o \texttt{Cards} no mejora
+las predicciones fuera de la muestra: el ajuste en entrenamiento mejora
+siempre al sumar variables, pero $W$ aumenta levemente. La elección depende
+de la partición aleatoria; con otra semilla podrían alternarse los dos
+primeros modelos, cuyos $W$ difieren en menos del 0{,}5\,\%.
+
+\clearpage
+\tema{Ejercicio 8. Validación cruzada en \texttt{glakes.csv}}
+El archivo contiene 31 cargamentos (la guía menciona 30). Para cada
+modelo y cada $i$ se ajustó el modelo sin la observación $i$, se predijo
+$\widehat Y_i$ y se guardó $r_i=Y_i-\widehat Y_i$. En los modelos (c) y (d)
+la predicción se lleva a la escala del tiempo con
+$\widehat Y_i=\exp(\widehat\alpha+\widehat\beta\,\texttt{Peso}_i^{0{,}25}+\ldots)$,
+de modo que los cuatro $W=\sum_i r_i^2$ se miden en la misma escala.
+\begin{center}
+\captionof{table}{Validación cruzada dejando una observación afuera.}
+\begin{tabular}{lr}\toprule
+Modelo & $W$\\\midrule
+(a) $\texttt{Tiempo}=\beta\,\texttt{Peso}+\varepsilon$ & 6\,583,1\\
+(b) $\texttt{Tiempo}=\alpha+\beta\,\texttt{Peso}+\varepsilon$ & 4\,375,2\\
+(c) $\log\texttt{Tiempo}=\alpha+\beta\,\texttt{Peso}^{0{,}25}+\varepsilon$ & \textbf{4\,105,5}\\
+(d) $\log\texttt{Tiempo}=\alpha+\beta\,\texttt{Peso}^{0{,}25}+\gamma\,\texttt{Peso}^{0{,}5}+\varepsilon$ & 4\,559,2\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\includegraphics[width=.72\linewidth]{ej08_glakes.pdf}
+\captionof{figure}{Datos de \texttt{glakes.csv} y los cuatro modelos ajustados
+con todas las observaciones, en la escala original del tiempo.}
+\end{center}
+Se elige el modelo (c). El modelo (a), sin intercept, obliga a la recta a
+pasar por el origen y queda muy por debajo de los cargamentos livianos.
+El (d) agrega un término al (c), pero ese término no mejora las predicciones
+de observaciones que no se usaron en el ajuste: es más flexible y se ajusta
+más a cada submuestra. El cargamento de 15\,900 toneladas es el más pesado y
+pesa mucho en las predicciones: cuando queda afuera, cada modelo debe
+extrapolar para predecirlo.
+
+\clearpage
+\tema{Ejercicio 9. Calor de fraguado del cemento}
+\inciso{a) Matriz de correlación.}
+\begin{center}
+\begin{tabular}{l rrrrrr}\toprule
+ & $x_1$ & $x_2$ & $x_3$ & $x_4$ & $x_5$ & $Y$\\\midrule
+$x_1$ & 1 & $-0{,}837$ & $-0{,}245$ & $0{,}145$ & $-0{,}352$ & $-0{,}644$\\
+$x_2$ & & 1 & $0{,}333$ & $-0{,}343$ & $0{,}342$ & $0{,}765$\\
+$x_3$ & & & 1 & $-0{,}978$ & $0{,}214$ & $0{,}851$\\
+$x_4$ & & & & 1 & $-0{,}223$ & $-0{,}832$\\
+$x_5$ & & & & & 1 & $0{,}327$\\
+$Y$   & & & & & & 1\\\bottomrule
+\end{tabular}
+\end{center}
+Por su correlación con $Y$, las candidatas a explicar el calor son $x_3$
+($0{,}851$), $x_4$ ($-0{,}832$), $x_2$ ($0{,}765$) y $x_1$ ($-0{,}644$).
+$x_5$ tiene una correlación débil ($0{,}327$). Al mismo tiempo, varias
+covariables están muy correlacionadas entre sí: $x_3$ y $x_4$ ($-0{,}978$),
+$x_1$ y $x_2$ ($-0{,}837$). Por eso es probable que parte de la información
+que aportan sea redundante.
+
+\inciso{b) Modelo completo con intercept.} Con $n=14$ y $p=6$ coeficientes:
+\begin{center}
+\begin{tabular}{lrrrr}\toprule
+ & Estimación & Error estándar & $t$ & p-valor\\\midrule
+Intercept & 73,610 & 105,965 & 0,69 & 0,507\\
+$x_1$ & $-0{,}450$ & 1,131 & $-0{,}40$ & 0,701\\
+$x_2$ & 1,300 & 1,066 & 1,22 & 0,258\\
+$x_3$ & 0,563 & 1,059 & 0,53 & 0,609\\
+$x_4$ & $-0{,}170$ & 1,049 & $-0{,}16$ & 0,875\\
+$x_5$ & $-0{,}386$ & 1,522 & $-0{,}25$ & 0,806\\\bottomrule
+\end{tabular}
+\end{center}
+Ningún coeficiente es significativamente distinto de cero: todos los
+p-valores superan 0,25. Sin embargo, el test $F$ de
+$H_0:\beta_1=\cdots=\beta_5=0$ da $F=122{,}2$ con $(5,8)$ grados de
+libertad y p-valor $2{,}5\times10^{-7}$, y $R^2=0{,}987$. La regresión es
+claramente significativa. Aunque parezca contradictorio, es el síntoma típico
+de la multicolinealidad. En conjunto las covariables explican casi toda la
+variabilidad de $Y$, pero como están casi linealmente relacionadas, los datos
+no permiten separar el efecto de cada una. Los errores estándar se inflan:
+el de la intercept es mayor que 100. Vale la pena buscar otra
+especificación del modelo.
+
+\inciso{c) Suma de las covariables.} Las sumas
+$x_1+\cdots+x_5$ de las 14 muestras están entre 98,3 y 101,5, con media
+99,89. Esto se explica porque las cinco variables son porcentajes del peso de
+cada muestra: suman casi 100\,\%, salvo componentes menores y errores de
+medición. Entonces la columna de unos de la matriz de diseño es casi una
+combinación lineal de las otras, $\mathbf 1\approx\frac1{100}(x_1+\cdots+x_5)$.
+De allí viene la colinealidad detectada en (b). Además,
+\[
+ \beta_0+\sum_{j=1}^5\beta_jx_j\approx\sum_{j=1}^5\Big(\beta_j+\frac{\beta_0}{100}\Big)x_j,
+\]
+así que un modelo sin intercept describe prácticamente la misma familia de
+funciones: la intercept queda absorbida en los coeficientes. Esto justifica
+eliminarla.
+
+\inciso{d) Modelo sin intercept.}
+\begin{center}
+\begin{tabular}{lrrrr}\toprule
+ & Estimación & Error estándar & $t$ & p-valor\\\midrule
+$x_1$ & 0,327 & 0,171 & 1,91 & 0,088\\
+$x_2$ & 2,025 & 0,206 & 9,83 & $4{,}1\times10^{-6}$\\
+$x_3$ & 1,297 & 0,060 & 21,65 & $4{,}5\times10^{-9}$\\
+$x_4$ & 0,558 & 0,050 & 11,07 & $1{,}5\times10^{-6}$\\
+$x_5$ & 0,354 & 1,055 & 0,34 & 0,745\\\bottomrule
+\end{tabular}
+\end{center}
+Los errores estándar bajan mucho. A nivel 0,05, $x_2$, $x_3$ y $x_4$ son
+significativamente distintos de cero, y $x_1$ y $x_5$ no lo son. En un
+modelo sin intercept, R calcula el $R^2$ sin centrar ($0{,}9995$), así que
+no es comparable con el de (b).
+
+\inciso{e) Modelo reducido.} Con las variables significativas en (d), se
+ajustó $Y=\beta_2x_2+\beta_3x_3+\beta_4x_4+\varepsilon$:
+\[
+ \widehat Y=1{,}747\,x_2+1{,}391\,x_3+0{,}634\,x_4,
+\]
+con errores estándar 0,141, 0,029 y 0,028. Los tres p-valores son
+menores que $10^{-7}$ y $\widehat\sigma=2{,}83$.
+
+\inciso{f) Elección del modelo.} Con la validación cruzada del ejercicio 8:
+\begin{center}
+\begin{tabular}{lr}\toprule
+Modelo & $W$\\\midrule
+Completo con intercept & 299,4\\
+Completo sin intercept & 200,7\\
+Reducido ($x_2,x_3,x_4$, sin intercept) & \textbf{188,1}\\\bottomrule
+\end{tabular}
+\end{center}
+Se elige el modelo reducido. Con tres coeficientes predice mejor las
+observaciones dejadas afuera que los modelos de cinco y seis coeficientes.
+El modelo con intercept es el peor: la colinealidad hace inestables sus
+estimaciones cuando se quita una observación.
+
+\clearpage
+\tema{Ejercicio 10. Regresión lineal simple simulada}
+\inciso{a)--c)} Con la semilla 610 se generaron $x_1,\ldots,x_{100}\sim N(0,1)$,
+$\varepsilon_1,\ldots,\varepsilon_{100}\sim N(0,\,0{,}025)$ (desvío
+$\sqrt{0{,}025}\simeq0{,}158$) e $y=-1+0{,}5x+\varepsilon$. El vector
+\texttt{y} tiene longitud 100, igual que \texttt{x} y \texttt{epsilon}. Los
+verdaderos valores son $\beta_0=-1$ y $\beta_1=0{,}5$.
+
+\inciso{d)--g)} Los gráficos muestran la nube de puntos, la recta de
+cuadrados mínimos, la recta verdadera $Y=-1+0{,}5X$ y el ajuste cuadrático
+$y\sim x+x^2$ (fórmula \texttt{y \textasciitilde{} x + I(x\^{}2)} en
+\texttt{lm}).
+\figurasPcuatro{ej10_original}{ej10_varianza_x10}{Datos simulados con
+$\sigma^2=0{,}025$ (izquierda) y $\sigma^2=0{,}25$ (derecha).}
+\begin{center}
+\includegraphics[width=.49\linewidth]{ej10_varianza_x100.pdf}
+\captionof{figure}{Datos simulados con $\sigma^2=2{,}5$.}
+\end{center}
+\begin{center}
+\captionof{table}{Ajustes para las tres varianzas del error.
+El inciso (h) corresponde a las dos últimas filas.}
+\begin{tabular}{r rr rr rr rr}\toprule
+$\sigma^2$ & $\widehat\beta_0$ & p-valor & $\widehat\beta_1$ & p-valor &
+$\widehat\sigma^2$ & $R^2$ & p-valor $x^2$ & $R^2$ cuadr.\\\midrule
+0,025 & $-1{,}009$ & $<10^{-80}$ & 0,509 & $<10^{-51}$ & 0,0254 & 0,909 & 0,650 & 0,909\\
+0,25  & $-0{,}999$ & $<10^{-36}$ & 0,451 & $<10^{-13}$ & 0,233 & 0,444 & 0,716 & 0,444\\
+2,5   & $-0{,}928$ & $1{,}6\times10^{-7}$ & 0,234 & 0,124 & 2,623 & 0,024 & 0,903 & 0,024\\\bottomrule
+\end{tabular}
+\end{center}
+\inciso{e)} Con $\sigma^2=0{,}025$, las estimaciones $\widehat\beta_0=-1{,}009$
+y $\widehat\beta_1=0{,}509$ están muy cerca de los valores verdaderos, y ambos
+coeficientes son significativos con p-valores prácticamente nulos.
+La estimación $\widehat\sigma^2=\text{SCR}/(n-2)=0{,}0254$ está muy cerca de
+$0{,}025$.
+
+\inciso{f)} En el gráfico de la izquierda la recta ajustada y la verdadera
+casi se superponen.
+
+\inciso{g)} El coeficiente de $x^2$ tiene p-valor $0{,}65$ y el $R^2$ pasa
+de $0{,}9086$ a $0{,}9088$. Ese aumento es el mínimo que se obtiene siempre
+al agregar una variable. No hay evidencia de que el término cuadrático mejore
+el ajuste, lo cual es coherente con que el modelo verdadero es lineal. La
+curva cuadrática se ve casi como una recta.
+
+\inciso{h)} Al multiplicar la varianza por 10 ($\sigma^2=0{,}25$), la nube se
+dispersa, el $R^2$ cae a $0{,}44$ y $\widehat\beta_1=0{,}451$ se aleja más
+de $0{,}5$. Aun así, los dos coeficientes siguen siendo muy significativos.
+Al multiplicarla por 100 ($\sigma^2=2{,}5$), el ruido domina: $R^2=0{,}024$,
+$\widehat\beta_1=0{,}234$, y el test de $H_0:\beta_1=0$ no rechaza a nivel
+0,05 (p-valor 0,124), aunque la pendiente verdadera es $0{,}5$. Con 100
+observaciones y tanto ruido, el test pierde potencia. En los tres casos
+$\widehat\sigma^2$ estima bien la varianza usada y el término cuadrático
+nunca resulta significativo.
+
+\clearpage
+\tema{Ejercicio 11. Regresión múltiple con covariables uniformes}
+\inciso{a)} Con la semilla 611 se generaron $x_1,x_2\sim\mathcal U(0,1)$
+independientes, $n=100$, e $y=2+2x_1+0{,}3x_2+\varepsilon$ con
+$\varepsilon\sim N(0,1)$. Los verdaderos coeficientes son
+$\beta_0=2$, $\beta_1=2$ y $\beta_2=0{,}3$.
+
+\inciso{b)} En el gráfico de a pares, $y$ crece con $x_1$ aunque con mucha
+dispersión, la relación de $y$ con $x_2$ casi no se percibe y $x_1$ con $x_2$
+no muestran ninguna estructura, como corresponde a variables independientes.
+\figurasPcuatro{ej11_pairs_sigma1}{ej11_pairs_sigma025}{Gráficos de a pares
+con $\sigma=1$ (izquierda) y $\sigma=0{,}25$ (derecha).}
+
+\inciso{c)} Resultados de los ajustes. Los incisos (d) corresponden a las dos
+últimas filas:
+\begin{center}
+\begin{tabular}{r rr rr rr r r}\toprule
+$\sigma$ & $\widehat\beta_0$ & p-valor & $\widehat\beta_1$ & p-valor &
+$\widehat\beta_2$ & p-valor & $R^2$ & $F$ (p-valor)\\\midrule
+1    & 2,210 & $2{,}7\times10^{-9}$ & 1,721 & $1{,}4\times10^{-4}$ & 0,422 & 0,327 & 0,140 & 7,86 ($6{,}8\times10^{-4}$)\\
+0,5  & 2,142 & $<10^{-27}$ & 1,908 & $<10^{-19}$ & 0,253 & 0,167 & 0,591 & 69,9 ($<10^{-18}$)\\
+0,25 & 2,024 & $<10^{-48}$ & 1,953 & $<10^{-37}$ & 0,200 & 0,020 & 0,821 & 222,6 ($<10^{-36}$)\\\bottomrule
+\end{tabular}
+\end{center}
+Con $\sigma=1$, $\beta_0$ y $\beta_1$ son significativos, pero $\beta_2$ no lo
+es (p-valor 0,33): su valor verdadero, 0,3, es chico frente al ruido, y su
+error estándar con 100 datos uniformes es cercano a 0,4. El $R^2=0{,}14$
+indica que el modelo explica solo el 14\,\% de la variabilidad de $y$. Aun así,
+el test $F$ de $H_0:\beta_1=\beta_2=0$ rechaza (p-valor $6{,}8\times10^{-4}$):
+hay relación lineal, aunque sea débil frente al ruido.
+
+\inciso{d)} Al bajar el desvío del error, la nube de $y$ contra $x_1$ se vuelve
+una banda cada vez más angosta, las estimaciones se acercan a los valores
+verdaderos, $R^2$ sube de 0,14 a 0,59 y 0,82, y el estadístico $F$ crece.
+Con $\sigma=0{,}5$ el coeficiente de $x_2$ todavía no es significativo a nivel
+0,05 (p-valor 0,17). Recién con $\sigma=0{,}25$ se detecta (p-valor 0,02). Un
+efecto chico requiere poco ruido, o más datos, para distinguirse de cero.
+
+\clearpage
+\tema{Ejercicio 12. Correlación entre los estimadores de los coeficientes}
+\inciso{a)} Se generaron $n=50$ vectores
+$(x_{i1},x_{i2})\sim N_2(\mu,\Sigma)$ con \texttt{MASS::mvrnorm},
+$\mu=(1,2)^t$ y $\Sigma$ con unos en la diagonal y $0{,}5$ fuera de ella. Las
+componentes \textbf{no} son independientes. Para un vector normal,
+independencia equivale a covarianza nula, y aquí
+$\operatorname{Cov}(X_1,X_2)=0{,}5$, es decir, $\rho=0{,}5$.
+
+\inciso{b) y c)} Con $y_i=1+2x_{i1}+4x_{i2}+\varepsilon_i$,
+$\varepsilon_i\sim N(0,1)$, la primera muestra (semilla 612) dio
+$\widehat\beta=(1{,}22;\ 2{,}06;\ 3{,}96)$, frente a los valores verdaderos
+$(1,2,4)$.
+
+\inciso{d) Correlaciones a partir de la matriz de diseño.} Como
+$\operatorname{Var}(\widehat\beta)=\sigma^2(X^tX)^{-1}$,
+\[
+ \operatorname{Corr}(\widehat\beta_j,\widehat\beta_k)
+ =\frac{[(X^tX)^{-1}]_{jk}}{\sqrt{[(X^tX)^{-1}]_{jj}\,[(X^tX)^{-1}]_{kk}}},
+\]
+que no depende de $\sigma^2$. Con la $X$ de la primera muestra se obtuvo
+$\operatorname{Corr}(\widehat\beta_0,\widehat\beta_1)=-0{,}149$,
+$\operatorname{Corr}(\widehat\beta_0,\widehat\beta_2)=-0{,}794$ y
+$\operatorname{Corr}(\widehat\beta_1,\widehat\beta_2)=-0{,}314$. Como
+$\widehat\beta$ es normal multivariado (dado $X$) y sus correlaciones no son
+nulas, los estimadores \textbf{no} son independientes.
+
+Para interpretar estos valores conviene el límite cuando $n$ crece:
+$X^tX/n\to\begin{pmatrix}1&\mu^t\\ \mu&\Sigma+\mu\mu^t\end{pmatrix}$, cuya
+inversa es
+\[
+ \begin{pmatrix}1+\mu^t\Sigma^{-1}\mu & -(\Sigma^{-1}\mu)^t\\
+ -\Sigma^{-1}\mu & \Sigma^{-1}\end{pmatrix}.
+\]
+Con $\mu=(1,2)^t$ y $\rho=0{,}5$ resulta $\Sigma^{-1}\mu=(0,2)^t$,
+$1+\mu^t\Sigma^{-1}\mu=5$ y $\Sigma^{-1}=\frac43\begin{pmatrix}1&-0{,}5\\-0{,}5&1\end{pmatrix}$.
+Las correlaciones límite son entonces $0$, $-2/\sqrt{5\cdot4/3}\simeq-0{,}775$
+y $-0{,}5$. Los valores de la primera muestra fluctúan alrededor de ellos.
+
+\inciso{e) y f) Simulación.} Se repitieron (a)--(c) $N_{\rm rep}=1000$ veces,
+con covariables y errores nuevos en cada repetición, y se calculó la
+correlación muestral de Pearson (la del ejercicio 5 de la práctica 4) entre
+los 1000 valores de cada par de coeficientes.
+\figurasPcuatro{ej12_pairs_f}{ej12_pairs_g}{Coeficientes estimados en las
+1000 repeticiones. Izquierda: $\mu=(1,2)^t$, $\rho=0{,}5$ (inciso f).
+Derecha: $\mu=(5,2)^t$, $\Sigma=I$ (inciso g).}
+\begin{center}
+\includegraphics[width=.49\linewidth]{ej12_pairs_h.pdf}
+\captionof{figure}{Inciso (h): $\mu=(0,2)^t$, $\Sigma=I$.}
+\end{center}
+\begin{center}
+\captionof{table}{Correlaciones entre los coeficientes estimados: a partir de la
+$X$ de una muestra (d), en la simulación (f) y en el límite teórico.}
+\begin{tabular}{l rrr rrr rrr}\toprule
+ & \multicolumn{3}{c}{$(\widehat\beta_0,\widehat\beta_1)$}
+ & \multicolumn{3}{c}{$(\widehat\beta_0,\widehat\beta_2)$}
+ & \multicolumn{3}{c}{$(\widehat\beta_1,\widehat\beta_2)$}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Escenario & $X$ & Sim. & Lím. & $X$ & Sim. & Lím. & $X$ & Sim. & Lím.\\\midrule
+(f) $\mu=(1,2)$, $\rho=0{,}5$ & $-0{,}15$ & $0{,}06$ & $0$ & $-0{,}79$ & $-0{,}82$ & $-0{,}77$ & $-0{,}31$ & $-0{,}49$ & $-0{,}50$\\
+(g) $\mu=(5,2)$, $\Sigma=I$   & $-0{,}92$ & $-0{,}92$ & $-0{,}91$ & $-0{,}45$ & $-0{,}37$ & $-0{,}37$ & $0{,}12$ & $0{,}01$ & $0$\\
+(h) $\mu=(0,2)$, $\Sigma=I$   & $0{,}08$ & $0{,}00$ & $0$ & $-0{,}90$ & $-0{,}90$ & $-0{,}89$ & $-0{,}09$ & $0{,}00$ & $0$\\\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Escenario (f).} El gráfico muestra una nube alargada con pendiente
+negativa entre $\widehat\beta_0$ y $\widehat\beta_2$ (correlación $-0{,}82$),
+una más débil, también negativa, entre $\widehat\beta_1$ y $\widehat\beta_2$
+($-0{,}49$), y una nube sin dirección entre $\widehat\beta_0$ y
+$\widehat\beta_1$ ($0{,}06$). Las correlaciones muestrales coinciden con lo que
+se ve en el gráfico y con los valores límite.
+
+\textbf{Escenario (g).} Con $\Sigma=I$ las covariables son independientes y la
+correlación entre $\widehat\beta_1$ y $\widehat\beta_2$ desaparece ($0{,}01$).
+En cambio, como $\mu_1=5$ está lejos de cero, la intercept queda fuertemente
+correlacionada con $\widehat\beta_1$ ($-0{,}92$). Si se sobreestima la
+pendiente en $x_1$, la recta se compensa bajando la intercept, porque los
+datos están centrados lejos del origen.
+
+\textbf{Escenario (h).} Con $\mu_1=0$, la correlación entre $\widehat\beta_0$ y
+$\widehat\beta_1$ también se anula. Solo queda la de $\widehat\beta_0$ con
+$\widehat\beta_2$ ($-0{,}90$), que proviene de $\mu_2=2$.
+
+En resumen, la correlación entre las pendientes proviene de la correlación
+entre las covariables, y la de cada pendiente con la intercept proviene de
+que la media de esa covariable no sea cero. Cuando $\Sigma=I$ y $\mu=0$, los
+tres estimadores quedan asintóticamente incorrelacionados.
