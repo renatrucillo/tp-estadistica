@@ -35,7 +35,7 @@ informe/              Fuente LaTeX del informe (para Overleaf)
 
 Paquetes necesarios: `Lock5Data` (P4 ej. 5 y 7), `matrixStats` (P4 ej. 8) y `MASS` (P6 ej. 12, viene con R). El script instala los dos primeros si faltan. Si R no puede instalarlos en la carpeta del sistema, conviene instalarlos a mano con `install.packages(c("Lock5Data", "matrixStats"))`.
 
-Todo usa semillas fijas, así que se obtienen los mismos números que en el informe. La corrida completa tarda unos 10 minutos; la parte más lenta es P4 ej. 8.
+El script está comentado paso a paso, en palabras simples, para poder explicar el código en la defensa. Todo usa semillas fijas, así que se obtienen los mismos números que en el informe. La corrida completa tarda unos 10 minutos; la parte más lenta es P4 ej. 8.
 
 ## Cómo compilar el informe
 

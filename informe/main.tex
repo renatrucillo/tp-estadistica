@@ -80,7 +80,7 @@ $\widehat\lambda=0{,}9574419$.
 \newpage
 \inciso{c) Estimación paramétrica de la acumulada.}
 Reemplazamos $\lambda$ por su estimación en la acumulada del modelo. Se obtiene
-$\widetilde F_n(x)=1-\exp(-\widehat\lambda x)$ para $x\geq0$ y cero para $x<0$.
+$\widetilde F_n(x)=1-e^{-\widehat\lambda x}$ para $x\geq0$ y cero para $x<0$.
 Ambas estimaciones usan las mismas observaciones. La empírica asigna masa $1/n$
 a cada dato, mientras que la paramétrica incorpora la forma exponencial.
 \dosgraficos{100}{Muestra de 100 observaciones. A la izquierda se compara la
@@ -88,11 +88,16 @@ empírica con la acumulada verdadera. A la derecha se agrega la acumulada
 exponencial ajustada a los mismos datos.}{fig:100}
 
 Como $\widehat\lambda=0{,}9574419<1$, la curva ajustada queda por debajo de la
-verdadera para $x>0$. Para precisar la comparación usamos la distancia vertical
-máxima $D(G,F_1)=\sup_x|G(x)-F_1(x)|$. En esta muestra baja de $0{,}0732$ para
-la empírica a $0{,}0160$ para la paramétrica. En este sentido, la propuesta
-mejora la estimación. El resultado se refiere a esta muestra y al modelo
-exponencial especificado.
+verdadera para $x>0$. Para decir con un número cuál de las dos estimaciones
+está más cerca de la verdadera, medimos la mayor separación vertical entre
+cada curva y $F_1$:
+\[
+ D(G,F_1)=\max_x|G(x)-F_1(x)|.
+\]
+Es el error más grande que comete la estimación $G$ en algún punto. En esta
+muestra es $0{,}0732$ para la empírica y $0{,}0160$ para la paramétrica: la
+propuesta mejora la estimación. La mejora se apoya en que el modelo
+exponencial es el correcto, cosa que acá sabemos porque generamos los datos.
 
 \inciso{d) Repetición con 10 y 1000 observaciones.}
 Se mantuvieron la tasa y el procedimiento. Cada fila corresponde a una muestra
@@ -117,18 +122,23 @@ $x_{(i)}$, los errores a ambos lados del salto:
  \left|F_1(x_{(i)})-\frac{i-1}{n}\right|,
  \left|F_1(x_{(i)})-\frac{i}{n}\right|\right\}.
 \]
-Para la curva ajustada, cuando $\widehat\lambda\neq1$, la diferencia máxima se
-alcanza en $x_*=\log(\widehat\lambda)/(\widehat\lambda-1)$, al igualar las
-derivadas de ambas acumuladas. Se evaluó
-$|\widetilde F_n(x_*)-F_1(x_*)|$.
+Para la curva ajustada, la diferencia entre las dos acumuladas es
+$\widetilde F_n(x)-F_1(x)=e^{-x}-e^{-\widehat\lambda x}$. Para encontrar dónde
+es máxima la derivamos e igualamos a cero:
+\[
+ -e^{-x}+\widehat\lambda e^{-\widehat\lambda x}=0
+ \iff e^{(1-\widehat\lambda)x}=\frac{1}{\widehat\lambda}
+ \iff x_*=\frac{\log\widehat\lambda}{\widehat\lambda-1}\qquad(\widehat\lambda\neq1).
+\]
+La distancia es entonces $|\widetilde F_n(x_*)-F_1(x_*)|$.
 
 \newpage
 \dosgraficos{10}{Muestra de 10 observaciones. Cada salto de la empírica mide
 $0{,}1$. La curva ajustada queda por encima de la verdadera para $x>0$
 porque $\widehat\lambda>1$.}{fig:10}
-La separación máxima de la empírica equivale a unos $20{,}8$ puntos
-porcentuales de probabilidad acumulada. Al ajustar la tasa del modelo,
-esa diferencia se reduce a $2{,}5$ puntos.
+Con solo 10 datos, la empírica llega a errarle a la probabilidad acumulada
+verdadera por $0{,}208$ en algún punto. La acumulada paramétrica, en cambio,
+nunca se aleja más de $0{,}025$.
 \dosgraficos{1000}{Muestra de 1000 observaciones. Los saltos miden $0{,}001$.
 La tasa ajustada vuelve a superar a 1 y la acumulada paramétrica queda por
 encima de la verdadera.}{fig:1000}
@@ -200,10 +210,12 @@ Puesto que $2\sqrt n(\bar X-\theta/2)=\sqrt n(2\bar X-\theta)$, resulta
 
 \newpage
 \inciso{c.i) Probabilidad de estimar con error menor que 0,01.}
-Para $\theta_0=1$ y $\varepsilon=0{,}01$ buscamos
-$p_n=P_{\theta_0}(|\widehat\theta_n-\theta_0|<\varepsilon)$.
-Se fijó la semilla 219. En cada una de $K=1000$ repeticiones se generó una
-muestra de $U(0,1)$ y se calcularon ambos estimadores sobre esos mismos datos.
+Queremos estimar por simulación la probabilidad de que cada estimador caiga a
+menos de $\varepsilon=0{,}01$ del verdadero valor $\theta_0=1$:
+$p_n=P_{\theta_0}(|\widehat\theta_n-\theta_0|<\varepsilon)$. La idea es
+repetir muchas veces el experimento y contar en qué proporción de las veces
+se cumple. Con la semilla 219 generamos $K=1000$ muestras de $U(0,1)$ y en
+cada una calculamos los dos estimadores con los mismos datos.
 
 \textbf{A y B.} Para la primera muestra de tamaño 10,
 $\widehat\theta_{\mom}=0{,}8689777$ y $\widehat\theta_{\EMV}=0{,}8022669$.
@@ -254,13 +266,19 @@ A $n=500$, el máximo cae a distancia menor que $0{,}01$ de 1 en 994 de las
 las repeticiones; en las columnas asintóticas interviene el redondeo.
 
 \newpage
-\textbf{Tasas de convergencia y relación con el ECM.}
-Para esta tolerancia preferimos el EMV. El error típico del máximo es de orden
-$1/n$, mientras que el de momentos es de orden $1/\sqrt n$. La comparación
-se refiere a la escala de los errores de estimación. Se puede verificar con los
-errores cuadráticos medios (ECM) del ejercicio 10.
-Como $M_n/\theta$ tiene acumulada $u^n$ en $[0,1]$, su densidad es $nu^{n-1}$.
-De allí,
+\textbf{¿Cuál preferimos?} El EMV. Para todos los tamaños acierta con
+error menor que $0{,}01$ mucho más seguido que el de momentos.
+
+\textbf{¿Tiene que ver con la velocidad de convergencia?} Sí. Las
+distribuciones límite de (a) y (b) muestran que el error del máximo se achica
+como $1/n$, mientras que el de momentos lo hace como $1/\sqrt n$, que es más
+lento. Por ejemplo, al pasar de $n=100$ a $n=10\,000$ (100 veces más datos),
+el error típico del máximo se divide por 100 y el de momentos solo por 10.
+Por eso el EMV llega mucho antes a acertar casi siempre.
+
+\textbf{¿Coincide con la comparación por ECM del ejercicio 10?} Sí.
+Calculamos los dos errores cuadráticos medios. Como $M_n/\theta$ tiene
+acumulada $u^n$ en $[0,1]$, su densidad es $nu^{n-1}$, y de ahí
 \[
  E_\theta(M_n^k)=\theta^k\int_0^1 u^k n u^{n-1}\,du
  =\frac{n\theta^k}{n+k}\quad (k=1,2).
@@ -272,87 +290,80 @@ Sustituyendo en $E_\theta[(M_n-\theta)^2]$ y usando la insesgadez de $2\bar X$,
  =\frac{2\theta^2}{(n+1)(n+2)},\qquad
  \operatorname{ECM}(2\bar X)=4\frac{\theta^2}{12n}=\frac{\theta^2}{3n}.
 \]
-El EMV tiene menor ECM para $n>2$, lo que abarca todos los tamaños simulados.
-Entre los dos estimadores del ejercicio 19, la elección coincide con el criterio
-del ejercicio 10. Allí también se estudió el máximo corregido
-$(n+1)M_n/n$, cuyo ECM es $\theta^2/[n(n+2)]$; ese tercer estimador queda
-fuera de esta simulación.
+El ECM del EMV es menor que el de momentos para todo $n>2$, así que los dos
+criterios eligen el mismo estimador. (En el ejercicio 10 también aparece el
+máximo corregido $(n+1)M_n/n$, con ECM $\theta^2/[n(n+2)]$, pero no forma
+parte de esta simulación.)
 
 \inciso{c.iii) Aproximación de las probabilidades mediante las leyes límite.}
-Para el máximo, $\theta-M_n\geq0$. Usando la exponencial deducida en (a),
+En lugar de simular, ahora calculamos las mismas probabilidades con una
+fórmula: usamos que, para $n$ grande, los estimadores tienen aproximadamente
+las distribuciones límite que encontramos en (a) y (b). Son las columnas
+"Aproximación asintótica" de la tabla anterior.
+
+Para el máximo usamos la exponencial de (a). Como $M_n$ nunca supera a
+$\theta$, el error es $\theta-M_n\geq0$ y
 \[
  P_\theta(|M_n-\theta|<\varepsilon)
  =P_\theta\big(n(\theta-M_n)<n\varepsilon\big)
  \approx 1-e^{-n\varepsilon/\theta}.
 \]
-Para momentos, si $\Phi$ es la acumulada de una normal estándar, (b) permite
-aproximar la probabilidad central mediante
+Para el de momentos usamos la normal de (b). Estandarizando, con $\Phi$ la
+acumulada de una normal estándar,
 \[
  P_\theta(|2\bar X-\theta|<\varepsilon)
  \approx P\!\left(|Z|<\frac{\varepsilon\sqrt{3n}}{\theta}\right)
  =2\Phi\!\left(\frac{\varepsilon\sqrt{3n}}{\theta}\right)-1,
  \quad Z\sim N(0,1).
 \]
-La tabla muestra buen acuerdo para estos tamaños. Para el EMV hay además un
-control exacto: $p_n=1-(1-\varepsilon/\theta)^n$ si $0<\varepsilon<\theta$.
-Con $n=100$ da $1-0{,}99^{100}=0{,}63397$, frente a $0{,}634$ en la
-simulación y $0{,}63212$ en la aproximación exponencial.
+\textbf{¿Es buena la aproximación?} Sí: en la tabla, las columnas simuladas
+y las asintóticas casi coinciden. Por ejemplo, con $n=100$ el EMV da
+$0{,}634$ simulado y $0{,}632$ por la fórmula. Para el EMV podemos además
+calcular la probabilidad exacta, $p_n=1-(1-\varepsilon/\theta)^n$, que con
+$n=100$ da $0{,}634$: las tres cuentas coinciden.
 
-Para momentos, la mayor diferencia observada es $0{,}435-0{,}41612=0{,}01888$
-en $n=1000$. El error estándar estimado de esa proporción simulada es
-$\sqrt{0{,}435(1-0{,}435)/1000}\simeq0{,}0157$. La diferencia equivale
-a unos $1{,}2$ errores estándar de simulación: estas frecuencias tienen
-variabilidad aun si la aproximación teórica es precisa.
+La mayor diferencia aparece para momentos con $n=1000$: $0{,}435$ simulado
+contra $0{,}416$ por la fórmula. No es un error de la aproximación: con 1000
+repeticiones, una proporción simulada tiene un error de simulación de
+aproximadamente $\sqrt{0{,}435\cdot0{,}565/1000}\simeq0{,}016$, y la
+diferencia observada es de ese tamaño.
 
 \clearpage
 \section{Práctica 3. Intervalos de confianza}
 \tema{Ejercicio 11. Dos intervalos para una proporción}
 
-Sea $X_1,\ldots,X_n$ una muestra aleatoria de una Bernoulli de parámetro
-$p\in(0,1)$. La cantidad de éxitos es $S=\sum_{i=1}^n X_i\sim
-\operatorname{Bin}(n,p)$ y la proporción muestral es $\widehat p=S/n=\bar X$.
-Como $E(\widehat p)=p$ y $\operatorname{Var}(\widehat p)=p(1-p)/n$, por el
-teorema central del límite
+Sea $\widehat p=\bar X$ la proporción de éxitos en la muestra y
+$z=z_{0{,}025}\simeq1{,}96$ (el valor que deja área $0{,}025$ a su derecha en
+una $N(0,1)$). Por el teorema central del límite, con probabilidad cercana a
+$0{,}95$ vale
 \[
- Z_n=\frac{\sqrt n(\widehat p-p)}{\sqrt{p(1-p)}}\xrightarrow{D}N(0,1).
+ \frac{\sqrt n\,|\widehat p-p|}{\sqrt{p(1-p)}}\leq z .
 \]
-Para un nivel asintótico de $0{,}95$, tomamos
-$z=z_{0{,}025}\simeq1{,}96$, el valor que deja área $0{,}025$ a su derecha
-en una $N(0,1)$. Así, $P_p(-z\leq Z_n\leq z)$
-tiende a $0{,}95$. Los dos métodos parten de esta misma relación.
+Los dos métodos parten de esta desigualdad; lo que cambia es cómo despejan $p$.
 
-\inciso{Método 1. Sustitución en la varianza (Wald).}
-Por la ley de los grandes números, $\widehat p\xrightarrow{P}p$. Podemos
-estimar el error estándar por $\sqrt{\widehat p(1-\widehat p)/n}$.
-Por el teorema de Slutsky, la estandarización con este error estimado conserva
-el límite normal. Al despejar $p$ resulta
+\inciso{Método 1. Se reemplaza $p$ por $\widehat p$ en la varianza.}
+En el denominador aparece $p$, que no conocemos. Como $\widehat p$ se acerca a
+$p$ cuando $n$ crece, lo usamos en su lugar, y el teorema de Slutsky asegura
+que la aproximación normal se mantiene. Despejando $p$ queda
 \[
- \boxed{I_{\mathrm W}=
+ \boxed{I_1=
  \left[\widehat p-z\sqrt{\frac{\widehat p(1-\widehat p)}n},\
        \widehat p+z\sqrt{\frac{\widehat p(1-\widehat p)}n}\right]}.
 \]
-Se conservaron los extremos que da la fórmula, incluidos los que quedaran
-fuera de $[0,1]$. Esto determina la longitud que se compara en (a).
-Cuando $S=0$ o $S=n$, la fórmula produce un intervalo de longitud cero.
+Usamos los extremos que da la fórmula aunque caigan fuera de $[0,1]$, porque
+con ellos se calcula la longitud del inciso (a).
 
-\inciso{Método 2. Inversión de la cuadrática (Wilson).}
-Conservamos $p$ en la varianza y buscamos todos los valores compatibles
-con la desigualdad central. Como $0<p<1$, podemos elevar al cuadrado y
-multiplicar por $p(1-p)$:
-\begin{align*}
- n(\widehat p-p)^2 &\leq z^2p(1-p),\\
- (n+z^2)p^2-(2n\widehat p+z^2)p+n\widehat p^{\,2}&\leq0.
-\end{align*}
-El coeficiente de $p^2$ es positivo. La desigualdad se cumple entre las
-dos raíces. Aplicando la fórmula cuadrática y simplificando se obtiene
-$I_{\mathrm S}=[c-h,c+h]$, donde
+\inciso{Método 2. Se deja $p$ en la varianza y se resuelve una cuadrática.}
+No reemplazamos nada: buscamos todos los $p$ que cumplen la desigualdad.
+Elevando al cuadrado queda $n(\widehat p-p)^2\leq z^2p(1-p)$, que es una
+cuadrática en $p$ con coeficiente principal positivo. Se cumple entre sus dos
+raíces, y con la fórmula de la resolvente el intervalo queda
+$I_2=[c-h,\,c+h]$, con
 \[
  \boxed{c=\frac{\widehat p+z^2/(2n)}{1+z^2/n},\qquad
  h=\frac{z}{1+z^2/n}
      \sqrt{\frac{\widehat p(1-\widehat p)}n+\frac{z^2}{4n^2}}}.
 \]
-Por ejemplo, si $S=0$, queda $I_{\mathrm S}=[0,z^2/(n+z^2)]$.
-Con $n=20$ el extremo superior vale aproximadamente $0{,}1611$.
 
 \clearpage
 \inciso{Diseño de la simulación.}
@@ -382,12 +393,13 @@ que contuvieron al valor verdadero usado para generar la muestra:
 
 \begin{center}
 \captionof{table}{Longitud media y porcentaje de intervalos que contienen a $p$.
-El cubrimiento nominal es 95\,\%.}
+Los dos métodos se construyen para cubrir al 95\,\% (nivel nominal); la tabla
+muestra cuánto cubren en realidad.}
 \begin{tabular}{rr rr rr}
 \toprule
  & & \multicolumn{2}{c}{Longitud media} & \multicolumn{2}{c}{Cubrimiento (\%)}\\
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}
-$n$ & $p$ & Wald & Wilson & Wald & Wilson\\
+$n$ & $p$ & Método 1 & Método 2 & Método 1 & Método 2\\
 \midrule
 20 & $0{,}10$ & $0{,}2349$ & $0{,}2634$ & $87{,}85$ & $95{,}55$ \\
 50 & $0{,}10$ & $0{,}1599$ & $0{,}1655$ & $88{,}00$ & $97{,}00$ \\
@@ -401,29 +413,27 @@ $n$ & $p$ & Wald & Wilson & Wald & Wilson\\
 
 \textbf{Interpretación de las longitudes.}
 Para cada $p$ fijo, las longitudes medias de ambos métodos disminuyen al
-aumentar $n$, de acuerdo con la reducción del error estándar. Con $p=0{,}10$
-Wald es más corto en promedio para los tres tamaños. Con $p=0{,}50$ ocurre
-lo contrario. Esta diferencia se entiende al observar las muestras extremas:
-cerca de cero, Wald puede producir intervalos muy cortos incluso cuando la
-incertidumbre sobre $p$ sigue siendo importante.
+aumentar $n$: con más datos, la estimación es más precisa. Con $p=0{,}10$ el
+Método 1 es más corto en promedio para los tres tamaños, y con $p=0{,}50$
+ocurre lo contrario. Que sea más corto no es una ventaja si a cambio cubre
+menos, como se ve a continuación.
 
 \textbf{Interpretación del cubrimiento.}
-Con $n=20$ y $p=0{,}10$, Wald cubrió el valor verdadero en
-1757 de las 2000 muestras y Wilson en 1911. En este escenario,
-$P(S=0)=0{,}9^{20}\simeq0{,}1216$. Cada vez que ocurre ese evento, Wald
-produce $[0,0]$ y Wilson produce un intervalo que sí contiene $0{,}10$.
-Por sí solo, ese evento limita el cubrimiento poblacional de Wald a lo sumo
-a $1-0{,}9^{20}\simeq0{,}8784$. Esto explica por qué la menor longitud
-observada viene acompañada de una pérdida de cubrimiento.
+Con $n=20$ y $p=0{,}10$, el Método 1 cubrió el valor verdadero en 1757 de las
+2000 muestras (87,85\,\%), bien por debajo del 95\,\%, y el Método 2 en 1911
+(95,55\,\%). La razón es el caso en que la muestra no tiene ningún éxito
+($\widehat p=0$), que pasa con probabilidad $0{,}9^{20}\simeq0{,}12$. Ahí el
+Método 1 da el intervalo $[0,0]$, que no contiene a $0{,}10$. El Método 2, en
+cambio, da $[0;\,0{,}161]$, que sí lo contiene. Solo por ese caso, el
+Método 1 no puede cubrir más que $1-0{,}12=0{,}88$ de las veces.
 
-Para $p=0{,}50$, los dos métodos dan el mismo cubrimiento empírico para cada
-$n$ de la tabla, aunque sus longitudes difieren. En estos tres tamaños,
-los valores enteros de $S$ para los cuales el intervalo contiene a $0{,}50$
-coinciden: de 6 a 14 con $n=20$, de 19 a 31 con $n=50$ y de 41 a 59
-con $n=100$, en todos los casos incluidos los extremos. Por eso, en cada
-muestra ambos métodos tienen el mismo indicador de cubrimiento. La
-discreción de $S$ y la variabilidad de las 2000 repeticiones permiten que los
-porcentajes queden por encima o por debajo del 95\,\% nominal.
+Con $p=0{,}50$ los dos métodos dan exactamente el mismo cubrimiento, aunque sus
+longitudes difieren. Esto pasa porque, con estos $n$, los dos intervalos
+contienen a $0{,}5$ para exactamente los mismos resultados posibles de la
+muestra (por ejemplo, con $n=20$, cuando hay entre 6 y 14 éxitos). Entonces en
+cada muestra los dos aciertan o los dos fallan. Que el cubrimiento quede un
+poco arriba o abajo del 95\,\% se debe a que $\widehat p$ toma pocos valores
+posibles y al azar de la simulación.
 
 \input{practica4}
 \input{practica5}
