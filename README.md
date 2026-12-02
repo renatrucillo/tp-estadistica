@@ -1,8 +1,10 @@
 # TP Final — Introducción a la Estadística y Ciencia de Datos (UBA, 2C 2026)
 
-**Integrantes:** Santino Corn · Martín Sánchez · Renato Trucillo Biglieri
+**Grupo H0:** Santino Corn · Martín Sánchez · Renato Trucillo Biglieri
 
 Versión unificada del trabajo práctico: un solo informe y un solo script de R con todas las prácticas.
+
+**Para la entrega:** [`TP_final_IECD_Grupo_H0.zip`](TP_final_IECD_Grupo_H0.zip) tiene todo junto, listo para mandar: el informe en PDF, el código comentado, los datos que usa y un `LEEME.txt`.
 
 ## Ejercicios resueltos
 
